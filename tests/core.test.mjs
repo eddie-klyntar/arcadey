@@ -9,6 +9,9 @@ import { ParticleSystem } from "../src/core/particle-system.js";
 import { Camera2D } from "../src/core/camera-2d.js";
 import { Collision2D } from "../src/core/collision.js";
 import { SaveManager } from "../src/core/save-manager.js";
+import { calculateOverlap } from "../src/games/tower-stack/game.js";
+import { nextPlatformPosition } from "../src/games/doodle-hop/game.js";
+import { findMatchGroups, createStableBoard, hasLegalMove } from "../src/games/gem-pop/logic.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
@@ -246,4 +249,52 @@ test("catalogue retains 55 unique games and 100 unique themes", async () => {
   assert.equal(new Set(styleNames).size, 100);
   assert.equal(gameIds.length, 55);
   assert.equal(new Set(gameIds).size, 55);
+});
+
+
+test("Tower Stack overlap slicing keeps only the shared segment", () => {
+  assert.deepEqual(calculateOverlap(100, 200, 250, 200), {
+    start: 250, end: 300, size: 50, left: 150, right: 0
+  });
+  assert.equal(calculateOverlap(0, 100, 120, 40).size, 0);
+});
+
+test("Doodle Hop platform generator keeps jumps within reachable spacing", () => {
+  const previous = { x: 220, y: 300, w: 130 };
+  const platform = nextPlatformPosition(previous, () => 0.5, 640);
+  assert.ok(platform.y < previous.y);
+  assert.ok(previous.y - platform.y >= 68);
+  assert.ok(previous.y - platform.y <= 104);
+  assert.ok(platform.x >= 18);
+  assert.ok(platform.x + platform.w <= 622);
+  assert.ok(Math.abs(platform.x - previous.x) <= 128);
+});
+
+test("Gem Pop detects horizontal, vertical and intersecting match groups", () => {
+  const board = [
+    [0, 1, 2, 3, 4],
+    [5, 1, 2, 0, 4],
+    [3, 1, 2, 5, 0],
+    [2, 4, 1, 3, 5],
+    [2, 4, 1, 3, 5]
+  ];
+  const groups = findMatchGroups(board);
+  assert.equal(groups.length, 2);
+  assert.ok(groups.some(group => group.length === 3 && group.every(cell => cell.x === 1)));
+  assert.ok(groups.some(group => group.length === 3 && group.every(cell => cell.y === 3)));
+});
+
+test("Gem Pop board generator starts without free matches and has a legal move", () => {
+  const random = (() => {
+    let seed = 12;
+    return () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  })();
+  const board = createStableBoard(8, 8, 6, random);
+  assert.equal(findMatchGroups(board).length, 0);
+  assert.equal(hasLegalMove(board), true);
+  assert.equal(board.length, 8);
+  assert.equal(board.every(row => row.length === 8), true);
 });
