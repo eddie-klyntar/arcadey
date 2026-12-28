@@ -33,6 +33,20 @@ import { createBubbleShooter } from "./games/bubbleshooter/game.js";
 import { createMarbleRun } from "./games/marblerun/game.js";
 import { createPinball } from "./games/pinball/game.js";
 import { createKnifeHit } from "./games/knifehit/game.js";
+import { createFruitSlice } from "./games/fruitslice/game.js";
+import { createJetpackDash } from "./games/jetpackdash/game.js";
+import { createColorSwitch } from "./games/colorswitch/game.js";
+import { createHelixDrop } from "./games/helixdrop/game.js";
+import { createTrafficDash } from "./games/trafficdash/game.js";
+import { createLaneRunner } from "./games/lanerunner/game.js";
+import { createPlatformQuest } from "./games/platformquest/game.js";
+import { createMiniGolf } from "./games/minigolf/game.js";
+import { createPoolBreak } from "./games/poolbreak/game.js";
+import { createSnakeArena } from "./games/snakearena/game.js";
+import { createAsteroidDodge } from "./games/asteroiddodge/game.js";
+import { createRhythmTap } from "./games/rhythmtap/game.js";
+import { createBlockudoku } from "./games/blockudoku/game.js";
+import { createColorLines } from "./games/colorlines/game.js";
 
 const canvas = document.querySelector("#gameCanvas");
 if (!canvas) throw new Error("Arcadey could not find #gameCanvas.");
@@ -91,7 +105,21 @@ window.ArcadeyGamePacks = Object.freeze({
   bubbleshooter: environment => createBubbleShooter(environment),
   marblerun: environment => createMarbleRun(environment),
   pinball: environment => createPinball(environment),
-  knifehit: environment => createKnifeHit(environment)
+  knifehit: environment => createKnifeHit(environment),
+  fruitslice: environment => createFruitSlice(environment),
+  jetpackdash: environment => createJetpackDash(environment),
+  colorswitch: environment => createColorSwitch(environment),
+  helixdrop: environment => createHelixDrop(environment),
+  trafficdash: environment => createTrafficDash(environment),
+  lanerunner: environment => createLaneRunner(environment),
+  platformquest: environment => createPlatformQuest(environment),
+  minigolf: environment => createMiniGolf(environment),
+  poolbreak: environment => createPoolBreak(environment),
+  snakearena: environment => createSnakeArena(environment),
+  asteroiddodge: environment => createAsteroidDodge(environment),
+  rhythmtap: environment => createRhythmTap(environment),
+  blockudoku: environment => createBlockudoku(environment),
+  colorlines: environment => createColorLines(environment)
 });
 window.Arcadey = Object.freeze({
   version: runtime.version,
