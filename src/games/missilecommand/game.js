@@ -1,4 +1,4 @@
-import { clear, fillText, circle } from "../shared/canvas-kit.js";
+import { clear, fillText, circle, clamp } from "../shared/canvas-kit.js";
 export function createMissileCommand({ctx,W=640,H=420,runtime,beep=()=>{},endGame=()=>{}}={}){
  const particles=runtime&&runtime.particles;let cities,missiles,explosions,score,ammo,spawnTimer,ended,wave,aimX;
  function reset(){cities=[70,195,320,445,570].map(x=>({x,alive:true}));missiles=[];explosions=[];score=0;ammo=12;spawnTimer=500;ended=false;wave=1;aimX=W/2;}
