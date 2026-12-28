@@ -168,7 +168,8 @@ test("Marble Run projectile reaches a moving chain marble and records an actual 
   }
   assert.equal(game.getState().lastShotResult, "hit", "a shot aimed at the chain must collide before leaving the playfield");
   assert.ok(game.getState().chain.length >= 15, "a non-matching hit inserts a marble instead of deleting the chain");
-  assert.ok(game.getState().minimumSpacing === null || game.getState().minimumSpacing >= 25);
+  const after = game.getState();
+  assert.ok(after.minimumSpacing === null || after.minimumSpacing >= 25, `minimum spacing ${after.minimumSpacing}; distances: ${after.chain.map(marble => marble.distance).join(",")}`);
 });
 
 test("Word Guess rejects non-letters and words outside its accepted dictionary", () => {
