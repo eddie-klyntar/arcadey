@@ -1,21 +1,20 @@
-# Arcadey release polish
+# Arcadey changelog
 
-## Final refinement build
+## 2.0.0-engine — Phase One: Core engine
 
-- Retained the 55-game collection and expanded the theme studio to 100 visual themes.
-- Replaced the basic theme dropdown with a searchable, grouped visual theme studio with live selection, favorites, previous/next, and random theme controls.
-- Added toolbar density and presentation preferences, plus library card density and reduced-motion preferences.
-- Refined game-stage presentation, game-specific touch controls, pause/restart/fullscreen actions, and responsive layouts.
-- Reworked several underdeveloped games with dedicated scenes and mechanics, including Tower Stack camera follow, Doodle Jump scrolling and platform progression, Fruit Slice swipe/split feedback, Jetpack Dash hold-to-fly, faceted Gem Pop, Marble Run chain spacing, Helix Drop visuals, Pocket Mini Golf drag putting and courses, Knife Orbit blade attachment, Pinball flippers, Lunar Lander physics, and expanded runners/platforming scenes.
-- Added installable web-app metadata, app icons, and a service-worker app-shell cache for supported browsers.
-- Kept the project static and framework-free: no build step, backend, account system, or external runtime library.
+- Added an ES-module application bootstrap and shared engine coordinator.
+- Added a fixed-step 60 Hz game simulation loop with bounded catch-up, display-rate rendering and hidden-tab time reset.
+- Centralised keyboard, pointer and touch dispatch in an InputManager.
+- Added shared Web Audio tone/noise effects with lazy user-gesture unlock.
+- Added a cancellable tween/animation system with reusable easing curves.
+- Added a bounded particle system with bursts, trails, gravity, drag and canvas rendering.
+- Added a smoothed 2D camera with follow targets, world bounds, zoom, shake and coordinate transforms.
+- Added collision helpers for AABBs, circles, points, segments and penetration information.
+- Added guarded persistent storage with in-memory fallback while retaining the existing save key.
+- Routed the existing game catalogue through the new engine lifecycle without changing game IDs or the 55-game catalogue.
+- Added eight dependency-free core regression tests and made the CI workflow run them on the development branch.
+- Kept \`main\` as the only deployment branch; development branch CI cannot publish over the live site.
 
-## Validation performed
+## Migration boundaries
 
-- All 55 game entries opened in Chromium launch checks.
-- All 55 game launch smoke tests completed with zero page runtime errors.
-- 100 theme cards rendered; theme search and selection worked.
-- Desktop and 390px mobile viewport checked; no horizontal overflow in the tested mobile layout.
-- Focused gameplay checks exercised Tower Stack camera follow, Doodle Jump climb/camera, Marble Run initial chain spacing, Mini Golf drag/putt, and Knife Orbit blade attachment.
-
-Validation was performed in browser automation, not on a physical Android handset. Browser-specific PWA installation prompts and offline behavior should be confirmed after hosting over HTTPS.
+The current catalogue is still retained as a compatibility layer. Individual game migrations, game-specific art/audio packs, progression, and advanced mobile controls are not claimed as completed in this phase.
