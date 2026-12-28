@@ -2,7 +2,7 @@ name: Arcadey CI and GitHub Pages
 
 on:
   push:
-    branches: [main, arcadey-2.0-engine]
+    branches: [main, arcadey-2.0-engine, arcadey-phase2-flagships]
   workflow_dispatch:
 
 permissions:
