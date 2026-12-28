@@ -13,7 +13,7 @@ test("all 55 catalogue games have an explicit independent version and phase", as
   const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
   const start = app.indexOf("const games = [");
   const end = app.indexOf("const categories", start);
-  const catalogueIds = [...app.slice(start, end).matchAll(/\\{id:'([^']+)'/g)].map(match => match[1]);
+  const catalogueIds = [...app.slice(start, end).matchAll(/\{id:'([^']+)'/g)].map(match => match[1]);
   assert.equal(GAME_IDS.length, 55);
   assert.equal(new Set(GAME_IDS).size, 55);
   assert.deepEqual([...GAME_IDS].sort(), [...catalogueIds].sort());
