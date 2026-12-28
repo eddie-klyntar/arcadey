@@ -12,6 +12,9 @@ import { SaveManager } from "../src/core/save-manager.js";
 import { calculateOverlap } from "../src/games/tower-stack/game.js";
 import { nextPlatformPosition } from "../src/games/doodle-hop/game.js";
 import { findMatchGroups, createStableBoard, hasLegalMove } from "../src/games/gem-pop/logic.js";
+import { createTowerStack } from "../src/games/tower-stack/game.js";
+import { createDoodleHop } from "../src/games/doodle-hop/game.js";
+import { createGemPop } from "../src/games/gem-pop/game.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
@@ -297,4 +300,61 @@ test("Gem Pop board generator starts without free matches and has a legal move",
   assert.equal(hasLegalMove(board), true);
   assert.equal(board.length, 8);
   assert.equal(board.every(row => row.length === 8), true);
+});
+
+
+function createMockCanvasContext() {
+  const gradient = { addColorStop() {} };
+  return new Proxy({}, {
+    get(target, key) {
+      if (key in target) return target[key];
+      if (key === "createLinearGradient" || key === "createRadialGradient") return () => gradient;
+      if (key === "measureText") return () => ({ width: 0 });
+      return () => {};
+    },
+    set(target, key, value) {
+      target[key] = value;
+      return true;
+    }
+  });
+}
+
+test("Tower Stack factory updates, draws and accepts a drop action", () => {
+  const ctx = createMockCanvasContext();
+  let endCount = 0;
+  const game = createTowerStack({ ctx, W: 640, H: 420, endGame() { endCount += 1; } });
+  for (let frame = 0; frame < 250; frame += 1) game.update(16);
+  game.draw();
+  game.key({ key: " " });
+  for (let frame = 0; frame < 10; frame += 1) game.update(16);
+  game.draw();
+  assert.ok(game.score > 0);
+  assert.equal(endCount, 0);
+});
+
+test("Doodle Hop factory runs physics, camera-free rendering and touch steering", () => {
+  const ctx = createMockCanvasContext();
+  let endCount = 0;
+  const game = createDoodleHop({ ctx, W: 640, H: 420, endGame() { endCount += 1; } });
+  game.key({ key: "ArrowRight" });
+  for (let frame = 0; frame < 75; frame += 1) game.update(16);
+  game.draw();
+  game.pointer(510, 210);
+  game.move(545, 210);
+  game.pointerUp();
+  assert.equal(endCount, 0);
+  assert.ok(game.score >= 0);
+});
+
+test("Gem Pop factory renders a board and accepts selection plus hint input", () => {
+  const ctx = createMockCanvasContext();
+  const game = createGemPop({ ctx, W: 640, H: 420 });
+  game.draw();
+  game.pointer(169, 88);
+  game.pointerUp(169, 88);
+  game.key({ key: "h" });
+  for (let frame = 0; frame < 8; frame += 1) game.update(16);
+  game.draw();
+  assert.ok(game.score >= 0);
+  assert.equal(game.ended, undefined);
 });
