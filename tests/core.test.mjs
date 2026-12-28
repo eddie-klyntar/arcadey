@@ -8,6 +8,7 @@ import { ParticleSystem } from "../src/core/particle-system.js";
 import { Camera2D } from "../src/core/camera-2d.js";
 import { Collision2D } from "../src/core/collision.js";
 import { SaveManager } from "../src/core/save-manager.js";
+import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
   assert.equal(clamp(12, 0, 10), 10);
@@ -135,4 +136,85 @@ test("save manager safely stores values and falls back to memory", () => {
   assert.equal(storage.has("scores"), true);
   assert.equal(storage.remove("scores"), true);
   assert.equal(storage.has("scores"), false);
+});
+
+
+test("input manager normalises pointer coordinates and dispatches game controls", () => {
+  const previousWindow = globalThis.window;
+  const windowListeners = new Map();
+  globalThis.window = {
+    addEventListener(type, handler) {
+      if (!windowListeners.has(type)) windowListeners.set(type, new Set());
+      windowListeners.get(type).add(handler);
+    },
+    removeEventListener(type, handler) {
+      windowListeners.get(type)?.delete(handler);
+    }
+  };
+
+  const canvasListeners = new Map();
+  const canvas = {
+    addEventListener(type, handler) {
+      if (!canvasListeners.has(type)) canvasListeners.set(type, new Set());
+      canvasListeners.get(type).add(handler);
+    },
+    removeEventListener(type, handler) {
+      canvasListeners.get(type)?.delete(handler);
+    },
+    getBoundingClientRect() {
+      return { left: 20, top: 10, width: 320, height: 210 };
+    },
+    setPointerCapture() {}
+  };
+
+  const calls = [];
+  let enabled = true;
+  let escaped = 0;
+  const game = {
+    keydown(event) { calls.push(["keydown", event.key]); },
+    key(event) { calls.push(["key", event.key]); },
+    keyup(event) { calls.push(["keyup", event.key]); },
+    pointer(x, y, button) { calls.push(["pointer", x, y, button]); },
+    move(x, y) { calls.push(["move", x, y]); },
+    pointerUp(x, y) { calls.push(["pointerUp", x, y]); }
+  };
+
+  const input = new InputManager({ canvas, width: 640, height: 420 });
+  input.configure({
+    getGame: () => game,
+    isEnabled: () => enabled,
+    onEscape: () => { escaped += 1; }
+  });
+  input.setGame(game);
+
+  const keyDown = windowListeners.get("keydown").values().next().value;
+  const keyUp = windowListeners.get("keyup").values().next().value;
+  keyDown({ key: "ArrowRight", repeat: false, preventDefault() {} });
+  assert.equal(input.isDown("arrowright"), true);
+  keyUp({ key: "ArrowRight" });
+  assert.equal(input.isDown("ArrowRight"), false);
+
+  const pointerDown = canvasListeners.get("pointerdown").values().next().value;
+  const pointerMove = canvasListeners.get("pointermove").values().next().value;
+  const pointerUp = canvasListeners.get("pointerup").values().next().value;
+  pointerDown({ pointerId: 7, clientX: 120, clientY: 60, button: 0 });
+  pointerMove({ clientX: 140, clientY: 80 });
+  pointerUp({ pointerId: 7, clientX: 160, clientY: 100 });
+
+  enabled = false;
+  keyDown({ key: "Escape", repeat: false, preventDefault() {} });
+
+  assert.deepEqual(calls, [
+    ["keydown", "ArrowRight"],
+    ["key", "ArrowRight"],
+    ["keyup", "ArrowRight"],
+    ["pointer", 200, 100, 0],
+    ["move", 240, 140],
+    ["pointerUp", 280, 180]
+  ]);
+  assert.equal(escaped, 1);
+
+  input.destroy();
+  if (previousWindow === undefined) delete globalThis.window;
+  else globalThis.window = previousWindow;
 });
