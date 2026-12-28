@@ -15,7 +15,7 @@ const PALETTES = [
 export function calculateOverlap(aStart, aSize, bStart, bSize) {
   const start = Math.max(aStart, bStart);
   const end = Math.min(aStart + aSize, bStart + bSize);
-  return { start, end, size: Math.max(0, end - start), left: Math.max(0, bStart - aStart), right: Math.max(0, aStart + aSize - (bStart + bSize)) };
+  return { start, end, size: Math.max(0, end - start), left: Math.max(0, start - bStart), right: Math.max(0, bStart + bSize - end) };
 }
 
 function roundedPath(ctx, x, y, w, h, radius) {
