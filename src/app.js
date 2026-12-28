@@ -213,13 +213,14 @@ function setControls(id){const row=$('#controlRow');row.innerHTML='';flagMode=fa
 else if(id==='wordguess'){['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach(line=>line.split('').forEach(k=>add(k,k)));add('⌫','Backspace',true);add('ENTER','Enter',true);}
 else if(id==='sudoku'){for(let n=1;n<=9;n++)add(String(n),String(n));add('CLEAR','Backspace',true);}
 else if(['pacmaze','qbert','bombergrid','snakearena','trafficdash','lanerunner','platformquest','asteroiddodge'].includes(id)){add('▲','ArrowUp');add('◀','ArrowLeft');add('▼','ArrowDown');add('▶','ArrowRight');add('ACTION',' ',true);}
+else if(id==='parkingjam'){add('◀','ArrowLeft');add('▲','ArrowUp');add('▼','ArrowDown');add('▶','ArrowRight');add('SELECT CAR',' ',true);}
 else if(id==='doodlehop'){add('◀ STEER','ArrowLeft');add('▶ STEER','ArrowRight');}
 else if(['galaga','centipede','missilecommand','towerstack','knifehit','colorswitch','pinball','jetpackdash','helixdrop'].includes(id)){add('◀','ArrowLeft');add('ACTION / FIRE',' ',true);add('▶','ArrowRight');}
 else if(id==='fruitslice'){add('SLICE',' ',true);}
 else if(id==='minigolf'||id==='poolbreak'){add('AIM WITH POINTER / TOUCH',' ',true);}
 else if(id==='bubbleshooter'||id==='marblerun'){add('SHOOT / INSERT',' ',true);}
 else if(id==='match3'){add('HINT','h',true);}
-else if(id==='blockudoku'||id==='lightsout'||id==='pegsolitaire'||id==='watersort'||id==='parkingjam'||id==='mahjongpairs'||id==='solitaire'||id==='reversi'||id==='checkers'||id==='gomoku'){add('TAP THE BOARD',' ',true);}
+else if(id==='blockudoku'||id==='lightsout'||id==='pegsolitaire'||id==='watersort'||id==='mahjongpairs'||id==='solitaire'||id==='reversi'||id==='checkers'||id==='gomoku'){add('TAP THE BOARD',' ',true);}
 else if(id==='threes'){add('▲','ArrowUp');add('◀','ArrowLeft');add('▼','ArrowDown');add('▶','ArrowRight');}
 else if(id==='rhythmtap'){['D','F','J','K'].forEach(k=>add(k,k,true));}
 if(!row.children.length){add('◀','ArrowLeft');add('ACTION',' ',true);add('▶','ArrowRight');}
