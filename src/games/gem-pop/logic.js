@@ -109,3 +109,22 @@ export function createStableBoard(rows = 8, cols = 8, typeCount = 6, random = Ma
   }
   return board;
 }
+
+
+export function findHintMove(board) {
+  if (!Array.isArray(board) || !board.length) return null;
+  const rows = board.length;
+  const cols = board[0]?.length || 0;
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < cols; x += 1) {
+      for (const [dx, dy] of [[1, 0], [0, 1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx >= cols || ny >= rows || typeOf(board[y][x]) === typeOf(board[ny][nx])) continue;
+        const copy = board.map(row => row.slice());
+        [copy[y][x], copy[ny][nx]] = [copy[ny][nx], copy[y][x]];
+        if (findMatchGroups(copy).length) return [{ x, y }, { x: nx, y: ny }];
+      }
+    }
+  }
+  return null;
+}
