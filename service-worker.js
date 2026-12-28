@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arcadey-shell-v8';
+const CACHE_NAME = 'arcadey-shell-v9';
 const APP_SHELL = [
   './',
   './index.html',
@@ -52,6 +52,20 @@ const APP_SHELL = [
   './src/games/marblerun/game.js',
   './src/games/pinball/game.js',
   './src/games/knifehit/game.js',
+  './src/games/fruitslice/game.js',
+  './src/games/jetpackdash/game.js',
+  './src/games/colorswitch/game.js',
+  './src/games/helixdrop/game.js',
+  './src/games/trafficdash/game.js',
+  './src/games/lanerunner/game.js',
+  './src/games/platformquest/game.js',
+  './src/games/minigolf/game.js',
+  './src/games/poolbreak/game.js',
+  './src/games/snakearena/game.js',
+  './src/games/asteroiddodge/game.js',
+  './src/games/rhythmtap/game.js',
+  './src/games/blockudoku/game.js',
+  './src/games/colorlines/game.js',
   './manifest.webmanifest',
   './assets/arcadey-icon.svg',
 ];
