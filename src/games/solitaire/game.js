@@ -1,0 +1,19 @@
+import { clear, fillText, roundedRect } from "../shared/canvas-kit.js";
+const SUITS=["♠","♥","♦","♣"];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+export function createSolitaire({ctx,W=640,H=420,beep=()=>{},endGame=()=>{}}={}){
+ let stock,waste,tableau,foundations,selected,score,moves,ended;
+ function reset(){const deck=shuffle(SUITS.flatMap((s,i)=>Array.from({length:13},(_,n)=>({suit:s,color:i%2,rank:n+1,up:false}))));tableau=Array.from({length:7},(_,i)=>deck.splice(0,i+1).map((c,j)=>({...c,up:j===i})));stock=deck;waste=[];foundations=SUITS.map(()=>[]);selected=null;score=0;moves=0;ended=false;}
+ function top(p){return p[p.length-1];}
+ function canPlace(card,pile){const t=top(pile);return !t?card.rank===13:(t.color!==card.color&&card.rank===t.rank-1);}
+ function flipTop(i){const p=tableau[i];if(p.length&&!top(p).up)top(p).up=true;}
+ function drawStock(){if(stock.length){const c=stock.pop();c.up=true;waste.push(c);}else if(waste.length){stock=waste.reverse().map(c=>({...c,up:false}));waste=[];}selected=null;moves++;beep(420,.03,"triangle",.018);}
+ function selectWaste(){if(!waste.length)return;selected={from:"waste",cards:[top(waste)]};}
+ function selectColumn(i,y){const p=tableau[i];if(!p.length)return;let idx=y===undefined?p.length-1:Math.min(p.length-1,Math.max(0,Math.floor((y-96)/22)));while(idx>0&&!p[idx].up)idx--;if(!p[idx].up)return;selected={from:"tableau",col:i,index:idx,cards:p.slice(idx)};}
+ function attemptColumn(i){if(!selected)return;const p=tableau[i];if(selected.from==="tableau"&&selected.col===i){selected=null;return;}const card=selected.cards[0];if(canPlace(card,p)){if(selected.from==="waste")waste.pop();else tableau[selected.col].splice(selected.index);p.push(...selected.cards);if(selected.from==="tableau")flipTop(selected.col);score+=5;moves++;selected=null;beep(560,.04,"sine",.02);}}
+ function attemptFoundation(i){if(!selected)return;const card=selected.cards[0],p=foundations[i];if(card.suit!==SUITS[i]||card.rank!==(p.length+1))return;if(selected.from==="waste")waste.pop();else tableau[selected.col].splice(selected.index);p.push(...selected.cards);if(selected.from==="tableau")flipTop(selected.col);score+=10;moves++;selected=null;if(foundations.every(f=>f.length===13)){ended=true;score+=500;endGame("Solitaire complete!");}}
+ function point(x,y){if(y<86&&x<105){drawStock();return;}if(y<86&&x<220){selectWaste();return;}if(y<86&&x>W-330){const i=Math.floor((x-(W-330))/78);attemptFoundation(i);return;}if(y>=96){const i=Math.floor((x-18)/86);if(i>=0&&i<7){if(selected&&selected.from!=="tableau"||selected&&selected.col!==i)attemptColumn(i);else selectColumn(i,y);}}}
+ function drawCard(x,y,c,down=false){roundedRect(ctx,x,y,64,83,7);ctx.fillStyle=down?"#42628b":"#fbfbf5";ctx.fill();ctx.strokeStyle="#aab4c2";ctx.stroke();if(!down&&c){ctx.fillStyle=c.color?"#d54e62":"#28384d";fillText(ctx,c.rank===1?"A":c.rank===11?"J":c.rank===12?"Q":c.rank===13?"K":c.rank,x+12,y+15,13,ctx.fillStyle,"left");fillText(ctx,c.suit,x+32,y+44,23,ctx.fillStyle);}}
+ function draw(){clear(ctx,W,H,"#17664b");fillText(ctx,"KLONDIKE SOLITAIRE",W/2,20,14,"#edfff5");drawCard(25,34,null,stock.length>0);if(stock.length)fillText(ctx,stock.length,56,125,10,"#fff");drawCard(110,34,top(waste));for(let i=0;i<4;i++){const x=W-330+i*78;drawCard(x,34,top(foundations[i]));if(!top(foundations[i]))fillText(ctx,SUITS[i],x+32,74,21,"rgba(255,255,255,.6)");}tableau.forEach((pile,i)=>pile.forEach((c,j)=>drawCard(18+i*86,133+j*22,c,!c.up)));if(selected)fillText(ctx,"SELECTED",W/2,H-14,10,"#fff");}
+ reset();return {get score(){return score;},getHud:()=>({left:"TAP STOCK · SELECT A CARD · TAP DESTINATION",right:"<strong>Moves:</strong> "+moves+" · <strong>Score:</strong> "+score}),pointer(x,y){point(x,y);},update(){},draw};
+}

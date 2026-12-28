@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 import { clamp, lerp, wrap, normalize, seededRandom } from "../src/core/math.js";
 import { GameLoop } from "../src/core/game-loop.js";
@@ -15,6 +15,58 @@ import { findMatchGroups, createStableBoard, hasLegalMove } from "../src/games/g
 import { createTowerStack } from "../src/games/tower-stack/game.js";
 import { createDoodleHop } from "../src/games/doodle-hop/game.js";
 import { createGemPop } from "../src/games/gem-pop/game.js";
+import { createSnake } from "../src/games/snake/game.js";
+import { createPong } from "../src/games/pong/game.js";
+import { createBreakout } from "../src/games/breakout/game.js";
+import { createFlappy } from "../src/games/flappy/game.js";
+import { createInvaders } from "../src/games/invaders/game.js";
+import { createAsteroids } from "../src/games/asteroids/game.js";
+import { createFrogger } from "../src/games/frogger/game.js";
+import { createPacmaze } from "../src/games/pacmaze/game.js";
+import { createGalaga } from "../src/games/galaga/game.js";
+import { create2048 } from "../src/games/2048/game.js";
+import { createMines } from "../src/games/mines/game.js";
+import { createTicTacToe } from "../src/games/tictactoe/game.js";
+import { createConnect4 } from "../src/games/connect4/game.js";
+import { createMemory } from "../src/games/memory/game.js";
+import { createSimon } from "../src/games/simon/game.js";
+import { createGomoku } from "../src/games/gomoku/game.js";
+import { createReversi } from "../src/games/reversi/game.js";
+import { createSudoku } from "../src/games/sudoku/game.js";
+import { createWordGuess } from "../src/games/wordguess/game.js";
+import { createTetris } from "../src/games/tetris/game.js";
+import { createWhack } from "../src/games/whack/game.js";
+import { createMissileCommand } from "../src/games/missilecommand/game.js";
+import { createLunarLander } from "../src/games/lunarlander/game.js";
+import { createCentipede } from "../src/games/centipede/game.js";
+import { createBomberGrid } from "../src/games/bombergrid/game.js";
+import { createQbert } from "../src/games/qbert/game.js";
+import { createBubbleShooter } from "../src/games/bubbleshooter/game.js";
+import { createMarbleRun } from "../src/games/marblerun/game.js";
+import { createPinball } from "../src/games/pinball/game.js";
+import { createKnifeHit } from "../src/games/knifehit/game.js";
+import { createFruitSlice } from "../src/games/fruitslice/game.js";
+import { createJetpackDash } from "../src/games/jetpackdash/game.js";
+import { createColorSwitch } from "../src/games/colorswitch/game.js";
+import { createHelixDrop } from "../src/games/helixdrop/game.js";
+import { createTrafficDash } from "../src/games/trafficdash/game.js";
+import { createLaneRunner } from "../src/games/lanerunner/game.js";
+import { createPlatformQuest } from "../src/games/platformquest/game.js";
+import { createMiniGolf } from "../src/games/minigolf/game.js";
+import { createPoolBreak } from "../src/games/poolbreak/game.js";
+import { createSnakeArena } from "../src/games/snakearena/game.js";
+import { createAsteroidDodge } from "../src/games/asteroiddodge/game.js";
+import { createRhythmTap } from "../src/games/rhythmtap/game.js";
+import { createBlockudoku } from "../src/games/blockudoku/game.js";
+import { createColorLines } from "../src/games/colorlines/game.js";
+import { createCheckers } from "../src/games/checkers/game.js";
+import { createSolitaire } from "../src/games/solitaire/game.js";
+import { createMahjongPairs } from "../src/games/mahjongpairs/game.js";
+import { createThrees } from "../src/games/threes/game.js";
+import { createLightsOut } from "../src/games/lightsout/game.js";
+import { createPegSolitaire } from "../src/games/pegsolitaire/game.js";
+import { createWaterSort } from "../src/games/watersort/game.js";
+import { createParkingJam } from "../src/games/parkingjam/game.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
@@ -357,4 +409,148 @@ test("Gem Pop factory renders a board and accepts selection plus hint input", ()
   game.draw();
   assert.ok(game.score >= 0);
   assert.equal(game.ended, undefined);
+});
+
+
+test("classic arcade modules instantiate, update and draw independently", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    createSnake, createPong, createBreakout, createFlappy,
+    createInvaders, createAsteroids, createFrogger, createPacmaze, createGalaga
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    for (let frame = 0; frame < 3; frame += 1) game.update(16);
+    game.draw();
+    game.onDestroy?.();
+  }
+});
+
+
+test("board and puzzle modules instantiate, update and draw independently", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    create2048, createMines, createTicTacToe, createConnect4, createMemory,
+    createSimon, createGomoku, createReversi, createSudoku, createWordGuess
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    for (let frame = 0; frame < 2; frame += 1) game.update(16);
+    game.draw();
+  }
+});
+
+
+test("2048, Minesweeper and board modules accept real player actions", () => {
+  const ctx = createMockCanvasContext();
+  const mines = createMines({ ctx, W: 640, H: 420 });
+  const before = mines.getHud().right;
+  mines.pointer(220, 220, 0);
+  assert.notEqual(mines.getHud().right, before);
+
+  const ttt = createTicTacToe({ ctx, W: 640, H: 420 });
+  ttt.pointer(320, 170);
+  assert.match(ttt.getHud().right, /CPU/);
+
+  const memory = createMemory({ ctx, W: 640, H: 420 });
+  memory.pointer(220, 170);
+  memory.pointer(302, 170);
+  assert.match(memory.getHud().right, /Moves:/);
+
+  const sudoku = createSudoku({ ctx, W: 640, H: 420 });
+  sudoku.pointer(310, 95);
+  sudoku.key({ key: "4" });
+  assert.ok(sudoku.score >= 0);
+
+  const word = createWordGuess({ ctx, W: 640, H: 420 });
+  word.key({ key: "A" });
+  word.key({ key: "Enter" });
+  word.draw();
+});
+
+
+test("arcade action modules instantiate, update and draw independently", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    createTetris, createWhack, createMissileCommand, createLunarLander,
+    createCentipede, createBomberGrid, createQbert, createBubbleShooter,
+    createMarbleRun, createPinball, createKnifeHit
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    for (let frame = 0; frame < 2; frame += 1) game.update(16);
+    game.draw();
+    game.key?.({ key: " " });
+  }
+});
+
+
+test("runner, sports, rhythm and remaining puzzle modules instantiate and draw", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    createFruitSlice, createJetpackDash, createColorSwitch, createHelixDrop,
+    createTrafficDash, createLaneRunner, createPlatformQuest, createMiniGolf,
+    createPoolBreak, createSnakeArena, createAsteroidDodge, createRhythmTap,
+    createBlockudoku, createColorLines
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    for (let frame = 0; frame < 2; frame += 1) game.update(16);
+    game.draw();
+    game.key?.({ key: " " });
+    game.pointer?.(320, 210, 0);
+  }
+});
+
+
+test("the remaining eight puzzle modules instantiate, update and draw", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    createCheckers, createSolitaire, createMahjongPairs, createThrees,
+    createLightsOut, createPegSolitaire, createWaterSort, createParkingJam
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    game.update(16);
+    game.draw();
+    game.key?.({ key: "ArrowRight" });
+    game.pointer?.(320, 210, 0);
+  }
+});
+
+
+test("all 55 game modules are imported, registered and included in offline cache", async () => {
+  const gameDirs = await readdir(new URL("../src/games/", import.meta.url), { withFileTypes: true });
+  const folders = gameDirs.filter(entry => entry.isDirectory() && entry.name !== "shared").map(entry => entry.name);
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  const serviceWorker = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
+  const importLines = main.split("\n").filter(line => line.startsWith("import ") && line.includes('from "./games/'));
+
+  const registryStart = main.indexOf("window.ArcadeyGamePacks");
+  const registryEnd = main.indexOf("window.Arcadey =", registryStart);
+  const registry = main.slice(registryStart, registryEnd);
+  const registrationLines = registry.split("\n").filter(line => line.includes(": environment => create"));
+  assert.equal(folders.length, 55);
+  assert.equal(importLines.length, 55);
+  assert.equal(new Set(importLines).size, 55);
+  assert.equal(registrationLines.length, 55);
+  for (const folder of folders) {
+    assert.ok(importLines.some(line => line.includes("./games/" + folder + "/game.js")), "Missing main.js import for " + folder);
+    assert.ok(serviceWorker.includes("./src/games/" + folder + "/game.js"), "Missing offline cache entry for " + folder);
+  }
 });

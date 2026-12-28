@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11111b">
+<meta name="arcadey:version" content="2.3.0">
+<meta name="arcadey:phase" content="3">
 <meta name="description" content="Arcadey — 55 playable arcade games, 100 visual themes, responsive touch controls, and an installable offline-ready web app.">
-<title>Arcadey — 55 Premium Arcade Games</title>
+<title>Arcadey 2.3.0 — 55 Browser Arcade Games</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/arcadey-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/arcadey-icon.svg">
@@ -17,7 +19,7 @@
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">✦</div><div><h1>ARCADEY</h1><p>Big arcade energy. One browser tab.</p></div></div>
+    <div class="brand"><div class="brand-mark">✦</div><div><h1>ARCADEY</h1><p>Big arcade energy. One browser tab.</p><span class="brand-release" data-arcadey-release>v2.3.0 · PHASE THREE</span></div></div>
     <div class="top-actions">
       <select class="style-select" id="styleSelect" aria-label="Choose visual style" hidden></select>
       <button class="theme-open" id="themeOpen" aria-label="Open Theme Studio"><span class="theme-swatch" id="themeSwatch"><i></i><i></i><i></i><i></i></span><span class="theme-open-label">THEME STUDIO</span><span class="theme-open-current" id="currentThemeLabel">Midnight Neon</span></button>
@@ -36,7 +38,7 @@
     <nav class="filters" id="filters" aria-label="Filter games"></nav>
     <div class="game-grid" id="gameGrid"></div>
   </section>
-  <footer class="footer"><span><b>ARCADEY</b> · 55 games, 100 visual styles. A whole arcade cabinet.</span><span>Progress and preferences stay on this device.</span></footer>
+  <footer class="footer"><span><b>ARCADEY</b> · 55 games, 100 visual styles. A whole arcade cabinet. <span class="site-release" data-arcadey-release>v2.3.0 · PHASE THREE</span></span><span>Progress and preferences stay on this device.</span></footer>
 </div>
 
 <div class="theme-backdrop" id="themeBackdrop" role="dialog" aria-modal="true" aria-labelledby="themePanelTitle">
@@ -61,7 +63,7 @@
 
 <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalGameTitle">
   <div class="game-modal">
-    <div class="modal-head"><div class="modal-title"><div class="game-icon" id="modalIcon">🎮</div><div><h3 id="modalGameTitle">Game</h3><p id="modalGameSub">Classic arcade game</p></div></div><div class="modal-actions"><button id="pauseBtn">Ⅱ Pause</button><button id="restartBtn">↻ Restart</button><button id="fullscreenBtn" aria-label="Fullscreen">⛶</button><button id="closeBtn" aria-label="Close game">✕</button></div></div>
+    <div class="modal-head"><div class="modal-title"><div class="game-icon" id="modalIcon">🎮</div><div><h3 id="modalGameTitle">Game</h3><p id="modalGameSub">Classic arcade game</p><span class="game-release-badge" id="modalGameVersion">GAME v1.0.0 · PHASE 03</span></div></div><div class="modal-actions"><button id="pauseBtn">Ⅱ Pause</button><button id="restartBtn">↻ Restart</button><button id="fullscreenBtn" aria-label="Fullscreen">⛶</button><button id="closeBtn" aria-label="Close game">✕</button></div></div>
     <div class="stage-wrap"><div class="stage" id="stage"><canvas id="gameCanvas" width="640" height="420" aria-label="Game area"></canvas><div class="pause-cover" id="pauseCover"><div class="pause-card"><h3>Paused</h3><p>Take a breather. Your run is safely paused.</p><button id="resumeGame">Resume game</button></div></div><div class="stage-cover" id="stageCover"><div class="cover-card"><h3 id="coverTitle">Game over</h3><p id="coverMessage">Your run has ended.</p><button class="primary-btn" id="coverRestart">Play again</button></div></div></div>
       <div class="hud"><span id="hudLeft">Ready</span><span id="hudRight"><strong>Score:</strong> 0</span></div>
     </div>

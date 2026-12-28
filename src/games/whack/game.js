@@ -1,0 +1,9 @@
+import { clear, fillText, circle, roundedRect } from "../shared/canvas-kit.js";
+export function createWhack({ctx,W=640,H=420,beep=()=>{},endGame=()=>{}}={}){
+ const centers=Array.from({length:9},(_,i)=>({x:W/2-150+(i%3)*150,y:140+Math.floor(i/3)*105}));let active,life,spawnTimer,score,misses,time,ended,hit;
+ function reset(){active=-1;life=0;spawnTimer=400;score=0;misses=0;time=30000;ended=false;hit=-1;}
+ function update(dt){if(ended)return;time-=dt;spawnTimer-=dt;life-=dt;if(life<=0&&active>=0){active=-1;misses++;}if(spawnTimer<=0){active=Math.floor(Math.random()*9);life=680;spawnTimer=Math.max(260,720-score*5);}if(time<=0){ended=true;endGame("Time's up!");}}
+ function whack(i){if(ended||i<0||i>=9)return;if(i===active){score+=10;hit=i;active=-1;beep(680,.045,"triangle",.03);}else{misses++;beep(180,.04,"sawtooth",.016);}}
+ function draw(){clear(ctx,W,H,"#243a2d");fillText(ctx,"WHACK-A-MOLE",W/2,28,17,"#e9f8da");centers.forEach((p,i)=>{ctx.fillStyle="#704d34";ctx.beginPath();ctx.ellipse(p.x,p.y+14,49,22,0,0,6.28);ctx.fill();ctx.fillStyle="#352b2a";ctx.beginPath();ctx.ellipse(p.x,p.y+10,39,14,0,0,6.28);ctx.fill();if(active===i){circle(ctx,p.x,p.y-10,27,"#a77c59");circle(ctx,p.x-9,p.y-17,4,"#fff");circle(ctx,p.x+9,p.y-17,4,"#fff");circle(ctx,p.x-8,p.y-17,2,"#241d1b");circle(ctx,p.x+10,p.y-17,2,"#241d1b");ctx.strokeStyle="#54382d";ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y-1,8,.2,2.8);ctx.stroke();}});fillText(ctx,"SCORE "+score,W/2,68,13,"#fff");fillText(ctx,"TIME "+Math.ceil(time/1000)+"s",W-70,30,11,"#fff");}
+ reset();return {get score(){return score;},getHud:()=>({left:"TAP THE MOLE · 30 SECOND ROUND",right:"<strong>Score:</strong> "+score+" · <strong>Misses:</strong> "+misses}),pointer(x,y){let best=-1,d=Infinity;centers.forEach((p,i)=>{const n=Math.hypot(x-p.x,y-p.y);if(n<d){d=n;best=i;}});if(d<65)whack(best);},key(e){if(e.key===" "&&active>=0)whack(active);},update,draw};
+}

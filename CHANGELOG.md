@@ -1,25 +1,32 @@
 # Arcadey changelog
 
-## Arcadey 2.0 — Phase Two: Flagship games (development branch)
+## v2.3.0 — Phase Three: Complete 55-game migration and version labels
 
-- Added standalone Tower Stack game module with a moving block, real overlap slicing, left/right cut-off debris, perfect-placement streaks, escalating speed, skyline parallax, and camera follow that keeps the growing tower visible.
-- Added standalone Doodle Hop game module with a custom vector-drawn character, automatic bounce physics, scrolling world, reachable procedural platform spacing, moving/breaking/spring platforms, coins, roaming enemies, and touch steering.
-- Added standalone Gem Pop game module with an 8×8 match-three board, legal adjacent swaps, drag/tap interaction, match groups, cascading column gravity, special line/rainbow gems, move limits, score targets, level progression and hint search.
-- Added reusable match-three logic for match groups, legal moves, stable board generation and hint lookup.
-- Registered the three rebuilt games against their existing catalogue IDs; saved score keys and displayed game names are unchanged.
-- Added per-game cleanup hooks to the engine lifecycle.
-- Added flagship rule tests and headless factory smoke tests for all three rebuilt games.
-- Expanded CI syntax checks to include every game module and versioned the PWA app shell cache.
+- Published the app release identifier as `v2.3.0` / **Phase Three** in both HTML entry points and the running game UI.
+- Added per-game `v1.0.0` / Phase Three metadata for all 55 catalogue IDs, visible on game cards and inside the game modal.
+- Added automated release-registry completeness tests and bumped the offline app-shell cache to `arcadey-shell-v11`.
+- Added independent game modules for all 55 existing catalogue IDs.
+- Split the collection into individual title folders under \`src/games/\`, with shared canvas utilities under \`src/games/shared/\`.
+- Retained the three Phase Two flagship rebuilds (Tower Stack, Doodle Hop, Gem Pop).
+- Migrated classic arcade games, board games, puzzle games, timing/action games, runners, sports and rhythm games into independent factories.
+- Registered all 55 factories through the modular application bootstrap.
+- Preserved the original catalogue IDs and existing local high-score/save keys.
+- Expanded the service-worker app shell to include every game module and bumped the cache to \`arcadey-shell-v10\`.
+- Added factory smoke coverage across the complete game set and a registry/offline-cache completeness test.
+- Kept development branch CI separate from production deployment; only \`main\` can publish to GitHub Pages.
 
-## Arcadey 2.0 — Phase One: Core engine
+## Phase Two — Flagship game rebuilds
 
-- Added an ES-module application bootstrap and shared engine coordinator.
-- Added a fixed-step 60 Hz game simulation loop with bounded catch-up, display-rate rendering and hidden-tab time reset.
-- Centralised keyboard, pointer and touch dispatch in an InputManager.
-- Added shared Web Audio tone/noise effects, tween animations, particles, a 2D camera, collision helpers and safe persistence.
-- Routed the existing game catalogue through the new engine lifecycle without changing game IDs or the 55-game catalogue.
-- Kept main as the only deployment branch; development branches run checks but cannot publish over the live site.
+- Tower Stack: overlap slicing, falling cut-offs, perfect streaks, speed escalation, skyline parallax and camera follow.
+- Doodle Hop: custom character, auto-bounce physics, reachable procedural platforms, moving/breaking/spring platforms, coins, enemies and scrolling camera.
+- Gem Pop: valid match-three swaps, cascades, special line/rainbow gems, level objectives and hints.
 
-## Migration boundaries
+## Phase One — Modular core engine
 
-Phase Two currently rebuilds the first three flagship games. The other 52 games remain on their existing implementations and will be migrated in later genre-based batches. Full-device Android testing and visual browser regression remain outstanding.
+- Added ES-module bootstrap, shared engine lifecycle, fixed-step 60 Hz simulation loop, central input, audio, animation, particles, camera, collision and persistence systems.
+- Routed the catalogue through the shared engine while retaining existing save IDs.
+- Added dependency-free core regression tests and CI syntax validation.
+
+## Next phase
+
+Phase Four is explicitly reserved for the comprehensive visual and animation overhaul of all 55 games. This includes stronger game-specific art direction, custom sprite packs, environmental detail, effects, transitions, touch UX and presentation refinement. It is not part of Phase Three.

@@ -1,0 +1,11 @@
+import { clear, fillText, circle, clamp } from "../shared/canvas-kit.js";
+export function createGomoku({ctx,W=640,H=420,beep=()=>{},endGame=()=>{}}={}){
+ const N=15,cell=24,ox=(W-(N-1)*cell)/2,oy=(H-(N-1)*cell)/2+10;let board,turn,ended,score,thinking;
+ function reset(){board=Array.from({length:N},()=>Array(N).fill(0));turn=1;ended=false;score=0;thinking=false;}
+ function win(x,y,p){for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){let n=1;for(const s of [-1,1]){let cx=x+dx*s,cy=y+dy*s;while(board[cy]?.[cx]===p){n++;cx+=dx*s;cy+=dy*s;}}if(n>=5)return true;}return false;}
+ function place(x,y,p=1){if(ended||board[y]?.[x])return false;board[y][x]=p;if(win(x,y,p)){ended=true;score=p===1?100:0;endGame(p===1?"Five in a row!":"CPU wins!");return true;}if(board.flat().every(Boolean)){ended=true;score=25;endGame("Board full!");}return true;}
+ function cpu(){let best=null,bestVal=-Infinity;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!board[y][x]){let near=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(board[y+dy]?.[x+dx])near++;if(!near)continue;board[y][x]=2;const attack=win(x,y,2)?10000:near;board[y][x]=1;const defend=win(x,y,1)?9000:near;board[y][x]=0;const val=Math.max(attack,defend)+Math.random();if(val>bestVal){bestVal=val;best={x,y};}}return best||{x:7,y:7};}
+ function play(x,y){if(turn!==1||thinking||!place(x,y,1))return;if(!ended){turn=2;thinking=true;setTimeout(()=>{const m=cpu();place(m.x,m.y,2);turn=1;thinking=false;},180);}}
+ function draw(){clear(ctx,W,H,"#d6ae79");ctx.fillStyle="#e2c28e";ctx.fillRect(0,0,W,H);ctx.strokeStyle="#85633d";ctx.lineWidth=1;for(let i=0;i<N;i++){ctx.beginPath();ctx.moveTo(ox+i*cell,oy);ctx.lineTo(ox+i*cell,oy+(N-1)*cell);ctx.moveTo(ox,oy+i*cell);ctx.lineTo(ox+(N-1)*cell,oy+i*cell);ctx.stroke();}for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(board[y][x])circle(ctx,ox+x*cell,oy+y*cell,8,board[y][x]===1?"#20232b":"#f7f6ed",board[y][x]===1?"#080a0d":"#888",1);fillText(ctx,"FIVE IN A ROW",W/2,23,14,"#51402c");fillText(ctx,thinking?"CPU THINKING…":ended?"ROUND OVER":"YOUR TURN · BLACK",W/2,H-20,11,"#51402c");}
+ reset();return {get score(){return score;},getHud:()=>({left:"TAP AN INTERSECTION · FIVE CONNECTED WINS",right:"<strong>Turn:</strong> "+(turn===1?"You":"CPU")}),pointer(x,y){const gx=Math.round((x-ox)/cell),gy=Math.round((y-oy)/cell);if(gx>=0&&gx<N&&gy>=0&&gy<N)play(gx,gy);},update(){},draw};
+}

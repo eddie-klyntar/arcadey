@@ -1,0 +1,12 @@
+import { clear, fillText, roundedRect } from "../shared/canvas-kit.js";
+const WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+export function createTicTacToe({ctx,W=640,H=420,beep=()=>{},endGame=()=>{}}={}){
+ const size=92,ox=(W-size*3)/2,oy=(H-size*3)/2+15;let board,turn,ended,winner,thinking,score;
+ function reset(){board=Array(9).fill("");turn="X";ended=false;winner="";thinking=false;score=0;}
+ function win(mark){return WINS.some(line=>line.every(i=>board[i]===mark));}
+ function move(i){if(ended||thinking||board[i])return;board[i]="X";beep(440,.04,"triangle",.02);if(win("X")){finish("You win!","X");return;}if(board.every(Boolean)){finish("Draw!","");return;}turn="O";thinking=true;setTimeout(aiMove,270);}
+ function aiMove(){if(ended)return;let choice=-1;for(const mark of ["O","X"]){for(let i=0;i<9;i++)if(!board[i]){board[i]=mark;const yes=win(mark);board[i]="";if(yes){choice=i;break;}}if(choice>=0)break;}if(choice<0){if(!board[4])choice=4;else{const free=[0,2,6,8].filter(i=>!board[i]);choice=free.length?free[Math.floor(Math.random()*free.length)]:board.findIndex(v=>!v);}}if(choice<0){finish("Draw!","");return;}board[choice]="O";thinking=false;if(win("O")){finish("CPU wins!","O");return;}if(board.every(Boolean)){finish("Draw!","");return;}turn="X";}
+ function finish(text,mark){ended=true;winner=mark;score=mark==="X"?100:mark===""?25:0;endGame(text);}
+ function draw(){clear(ctx,W,H,"#142239");fillText(ctx,"TIC-TAC-TOE",W/2,35,17,"#eaf1ff");ctx.strokeStyle="#96a9c7";ctx.lineWidth=5;for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(ox+i*size,oy);ctx.lineTo(ox+i*size,oy+size*3);ctx.moveTo(ox,oy+i*size);ctx.lineTo(ox+size*3,oy+i*size);ctx.stroke();}board.forEach((v,i)=>{if(!v)return;const x=ox+(i%3)*size+size/2,y=oy+Math.floor(i/3)*size+size/2;ctx.strokeStyle=v==="X"?"#66dfc3":"#ff8b9f";ctx.lineWidth=10;ctx.lineCap="round";if(v==="X"){ctx.beginPath();ctx.moveTo(x-23,y-23);ctx.lineTo(x+23,y+23);ctx.moveTo(x+23,y-23);ctx.lineTo(x-23,y+23);ctx.stroke();}else{ctx.beginPath();ctx.arc(x,y,27,0,6.28);ctx.stroke();}});fillText(ctx,ended?(winner==="X"?"YOU WIN":winner==="O"?"CPU WINS":"DRAW"):thinking?"CPU THINKING…":"YOUR TURN",W/2,H-28,12,"#dce8ff");}
+ reset();return {get score(){return score;},getHud:()=>({left:"TAP A SQUARE · YOU ARE X",right:"<strong>Turn:</strong> "+(thinking?"CPU":"You")}),pointer(x,y){const cx=Math.floor((x-ox)/size),cy=Math.floor((y-oy)/size);if(cx>=0&&cx<3&&cy>=0&&cy<3)move(cy*3+cx);},update(){},draw};
+}
