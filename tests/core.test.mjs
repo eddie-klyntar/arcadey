@@ -24,6 +24,16 @@ import { createAsteroids } from "../src/games/asteroids/game.js";
 import { createFrogger } from "../src/games/frogger/game.js";
 import { createPacmaze } from "../src/games/pacmaze/game.js";
 import { createGalaga } from "../src/games/galaga/game.js";
+import { create2048 } from "../src/games/2048/game.js";
+import { createMines } from "../src/games/mines/game.js";
+import { createTicTacToe } from "../src/games/tictactoe/game.js";
+import { createConnect4 } from "../src/games/connect4/game.js";
+import { createMemory } from "../src/games/memory/game.js";
+import { createSimon } from "../src/games/simon/game.js";
+import { createGomoku } from "../src/games/gomoku/game.js";
+import { createReversi } from "../src/games/reversi/game.js";
+import { createSudoku } from "../src/games/sudoku/game.js";
+import { createWordGuess } from "../src/games/wordguess/game.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
@@ -383,5 +393,22 @@ test("classic arcade modules instantiate, update and draw independently", () => 
     for (let frame = 0; frame < 3; frame += 1) game.update(16);
     game.draw();
     game.onDestroy?.();
+  }
+});
+
+
+test("board and puzzle modules instantiate, update and draw independently", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    create2048, createMines, createTicTacToe, createConnect4, createMemory,
+    createSimon, createGomoku, createReversi, createSudoku, createWordGuess
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    for (let frame = 0; frame < 2; frame += 1) game.update(16);
+    game.draw();
   }
 });
