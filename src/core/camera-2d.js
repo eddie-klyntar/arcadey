@@ -1,4 +1,4 @@
-import { clamp, damp, lerp } from "./math.js";
+import { clamp, damp } from "./math.js";
 
 export class Camera2D {
   constructor({ width = 640, height = 420, x = width / 2, y = height / 2, zoom = 1 } = {}) {
@@ -100,12 +100,20 @@ export class Camera2D {
     const right = this.width * zone.right;
     const top = this.height * zone.top;
     const bottom = this.height * zone.bottom;
-    if (point.x < left) this.x -= (left - point.x) / this.zoom;
-    else if (point.x > right) this.x += (point.x - right) / this.zoom;
-    if (point.y < top) this.y -= (top - point.y) / this.zoom;
-    else if (point.y > bottom) this.y += (point.y - bottom) / this.zoom;
-    if (this.targetOptions.smoothing > 0) {
-      this.x = lerp(this.x, this.x, clamp(dtMs / 1000, 0, 1));
+    let desiredX = this.x;
+    let desiredY = this.y;
+    if (point.x < left) desiredX -= (left - point.x) / this.zoom;
+    else if (point.x > right) desiredX += (point.x - right) / this.zoom;
+    if (point.y < top) desiredY -= (top - point.y) / this.zoom;
+    else if (point.y > bottom) desiredY += (point.y - bottom) / this.zoom;
+    const smoothing = Math.max(0, this.targetOptions.smoothing || 0);
+    this.x = smoothing ? damp(this.x, desiredX, smoothing, dtMs) : desiredX;
+    this.y = smoothing ? damp(this.y, desiredY, smoothing, dtMs) : desiredY;
+    if (this.bounds) {
+      const halfW = this.width / (2 * this.zoom);
+      const halfH = this.height / (2 * this.zoom);
+      this.x = this.bounds.width <= halfW * 2 ? this.bounds.width / 2 : clamp(this.x, halfW, this.bounds.width - halfW);
+      this.y = this.bounds.height <= halfH * 2 ? this.bounds.height / 2 : clamp(this.y, halfH, this.bounds.height - halfH);
     }
   }
 }
