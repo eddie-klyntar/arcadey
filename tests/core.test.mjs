@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 import { clamp, lerp, wrap, normalize, seededRandom } from "../src/core/math.js";
 import { GameLoop } from "../src/core/game-loop.js";
@@ -59,6 +59,14 @@ import { createAsteroidDodge } from "../src/games/asteroiddodge/game.js";
 import { createRhythmTap } from "../src/games/rhythmtap/game.js";
 import { createBlockudoku } from "../src/games/blockudoku/game.js";
 import { createColorLines } from "../src/games/colorlines/game.js";
+import { createCheckers } from "../src/games/checkers/game.js";
+import { createSolitaire } from "../src/games/solitaire/game.js";
+import { createMahjongPairs } from "../src/games/mahjongpairs/game.js";
+import { createThrees } from "../src/games/threes/game.js";
+import { createLightsOut } from "../src/games/lightsout/game.js";
+import { createPegSolitaire } from "../src/games/pegsolitaire/game.js";
+import { createWaterSort } from "../src/games/watersort/game.js";
+import { createParkingJam } from "../src/games/parkingjam/game.js";
 import { createCheckers } from "../src/games/checkers/game.js";
 import { createSolitaire } from "../src/games/solitaire/game.js";
 import { createMahjongPairs } from "../src/games/mahjongpairs/game.js";
@@ -530,5 +538,26 @@ test("the remaining eight puzzle modules instantiate, update and draw", () => {
     game.draw();
     game.key?.({ key: "ArrowRight" });
     game.pointer?.(320, 210, 0);
+  }
+});
+
+
+test("all 55 game modules are imported, registered and included in offline cache", async () => {
+  const gameDirs = await readdir(new URL("../src/games/", import.meta.url), { withFileTypes: true });
+  const folders = gameDirs.filter(entry => entry.isDirectory() && entry.name !== "shared").map(entry => entry.name);
+  const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  const serviceWorker = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
+  const imports = [...main.matchAll(/from "\\.\\/games\\/([^/]+)\\/game\\.js"/g)].map(match => match[1]);
+  const registryStart = main.indexOf("window.ArcadeyGamePacks");
+  const registryEnd = main.indexOf("window.Arcadey =", registryStart);
+  const registry = main.slice(registryStart, registryEnd);
+  const registrations = [...registry.matchAll(/:\\s*environment => create[A-Za-z0-9_]+\\(environment\\)/g)];
+  assert.equal(folders.length, 55);
+  assert.equal(imports.length, 55);
+  assert.equal(new Set(imports).size, 55);
+  assert.equal(registrations.length, 55);
+  for (const folder of folders) {
+    assert.ok(imports.includes(folder), "Missing main.js import for " + folder);
+    assert.ok(serviceWorker.includes("./src/games/" + folder + "/game.js"), "Missing offline cache entry for " + folder);
   }
 });
