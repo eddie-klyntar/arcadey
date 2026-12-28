@@ -1,0 +1,18 @@
+{
+  "id": "./index.html",
+  "name": "Arcadey — Arcade Game Collection",
+  "short_name": "Arcadey",
+  "description": "55 playable arcade games and 100 visual themes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11111b",
+  "theme_color": "#11111b",
+  "icons": [
+    {
+      "src": "./assets/arcadey-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
