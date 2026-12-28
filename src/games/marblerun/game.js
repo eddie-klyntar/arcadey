@@ -110,7 +110,7 @@ function distanceSquaredToSegment(point, start, end) {
 }
 
 /** Return the nearest chain index crossed by a projectile during this update. */
-export function findZumaProjectileHit(track, chain, from, to, hitRadius = MARBLE_RADIUS + 11) {
+export function findZumaProjectileHit(track, chain, from, to, hitRadius = MARBLE_RADIUS + 11 + 5) {
   let bestIndex = -1;
   let bestDistanceSquared = hitRadius * hitRadius;
   for (let index = 0; index < chain.length; index += 1) {
@@ -132,7 +132,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
   const particles = runtime && runtime.particles;
   const track = buildZumaTrack(W, H);
   const launcher = { x: W / 2, y: H - 38 };
-  let chain, shot, score, ended, current, next, aim, shots, chainSpeed, combo;
+  let chain, shot, score, ended, current, next, aim, shots, chainSpeed, combo, lastShotResult;
 
   function reset() {
     chain = Array.from({ length: 15 }, (_, index) => ({
@@ -149,6 +149,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     shots = 0;
     chainSpeed = 34;
     combo = 0;
+    lastShotResult = null;
   }
 
   function setAim(x, y) {
@@ -222,6 +223,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
 
     const color = shot.color;
     shot = null;
+    lastShotResult = "hit";
     // The hit marble marks the insertion slot. The chain behind it is displaced
     // forward by a full marble spacing before match resolution.
     insertMarble(hit.index, color);
@@ -246,6 +248,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
       if (collideShot(previousShotPosition)) return;
       if (shot.x < -MARBLE_RADIUS || shot.x > W + MARBLE_RADIUS || shot.y < -MARBLE_RADIUS || shot.y > H + MARBLE_RADIUS) {
         shot = null;
+        lastShotResult = "miss";
       }
     }
   }
@@ -351,7 +354,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     getState: () => ({
       chain: chain.map(marble => ({ ...marble })),
       shot: shot && { ...shot },
-      score, ended, shots, combo, trackLength: track.length,
+      score, ended, shots, combo, lastShotResult, trackLength: track.length,
       minimumSpacing: chain.length > 1
         ? Math.min(...chain.slice(1).map((marble, index) => marble.distance - chain[index].distance))
         : null
