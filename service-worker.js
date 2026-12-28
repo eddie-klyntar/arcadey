@@ -1,10 +1,22 @@
-const CACHE_NAME = 'arcadey-shell-v2';
+const CACHE_NAME = 'arcadey-shell-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './arcadey_gpt.html',
   './styles.css',
+  './src/main.js',
   './src/app.js',
+  './src/core/index.js',
+  './src/core/math.js',
+  './src/core/game-loop.js',
+  './src/core/input-manager.js',
+  './src/core/save-manager.js',
+  './src/core/audio-manager.js',
+  './src/core/animation-system.js',
+  './src/core/particle-system.js',
+  './src/core/camera-2d.js',
+  './src/core/collision.js',
+  './src/core/game-engine.js',
   './manifest.webmanifest',
   './assets/arcadey-icon.svg',
 ];

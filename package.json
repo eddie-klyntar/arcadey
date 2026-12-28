@@ -1,0 +1,11 @@
+{
+  "name": "arcadey",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Arcadey 2.0 browser arcade engine and game collection",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/main.js && node --check src/app.js && for file in src/core/*.js; do node --check \"$file\" || exit 1; done"
+  }
+}
