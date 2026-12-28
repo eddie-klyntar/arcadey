@@ -2,6 +2,14 @@
 
 A browser-based arcade collection with **55 independently modularised games** and **100 visual themes**. The project is static, framework-light, and deploys to GitHub Pages.
 
+**Current release: Arcadey v2.3.0 · Phase Three.** Every game carries an independent `v1.0.0` functional-baseline label. Phase Four's visual and animation overhaul remains the next phase.
+
+## Versioning
+
+- **Arcadey app:** `2.3.0` — Phase Three.
+- **Each game module:** `1.0.0` — first independent functional baseline, tracked per catalogue ID in `src/release.js`.
+- The game version labels identify the current module baseline; they are not a claim that the planned Phase Four art, environments, animation or presentation overhaul is complete.
+
 ## Runtime architecture
 
 Arcadey 2.0 uses a shared modular runtime under \`src/core/\`:
