@@ -1,13 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { createPong } from "../src/games/pong/game.js";
+import { createPong, resolvePongPaddleHit } from "../src/games/pong/game.js";
 import {
   buildZumaTrack,
   pointOnZumaTrack,
   findZumaMatch,
   resolveZumaMatch,
   normalizeZumaChain,
+  insertZumaMarble,
+  findZumaProjectileHit,
   createMarbleRun
 } from "../src/games/marblerun/game.js";
 import {
@@ -39,6 +41,38 @@ function createMockCanvasContext() {
     }
   });
 }
+
+test("Pong swept collision rebounds the ball away from both paddles at high speed", () => {
+  const playerBall = { x: 12, y: 210, vx: -3200, vy: 0, r: 9 };
+  const playerHit = resolvePongPaddleHit(
+    playerBall,
+    { x: 30, y: 160, width: 17, height: 100 },
+    { x: 100, y: 210 },
+    1
+  );
+  assert.equal(playerHit, true);
+  assert.ok(playerBall.vx > 0, "player paddle must send the ball back to the right");
+  assert.equal(playerBall.x, 56);
+
+  const cpuBall = { x: 638, y: 210, vx: 3200, vy: 0, r: 9 };
+  const cpuHit = resolvePongPaddleHit(
+    cpuBall,
+    { x: 593, y: 160, width: 17, height: 100 },
+    { x: 540, y: 210 },
+    -1
+  );
+  assert.equal(cpuHit, true);
+  assert.ok(cpuBall.vx < 0, "CPU paddle must send the ball back to the left");
+  assert.equal(cpuBall.x, 584);
+
+  const missBall = { x: 12, y: 80, vx: -3200, vy: 0, r: 9 };
+  assert.equal(resolvePongPaddleHit(
+    missBall,
+    { x: 30, y: 160, width: 17, height: 100 },
+    { x: 100, y: 80 },
+    1
+  ), false);
+});
 
 test("Pong exposes visible paddles and both keyboard and pointer movement", () => {
   const game = createPong({ ctx: createMockCanvasContext(), W: 640, H: 420 });
@@ -81,6 +115,32 @@ test("Zuma chain compresses removed gaps and keeps uniform spacing", () => {
   ];
   normalizeZumaChain(chain);
   assert.deepEqual(chain.map(marble => marble.distance), [10, 35, 60, 85]);
+});
+
+test("Zuma insertion pushes the target and trailing chain without overlapping marbles", () => {
+  const original = [
+    { distance: 10, color: 0, id: 0 },
+    { distance: 35, color: 1, id: 1 },
+    { distance: 60, color: 2, id: 2 },
+    { distance: 85, color: 3, id: 3 }
+  ];
+  const inserted = insertZumaMarble(original, 2, 4, 99);
+  assert.deepEqual(inserted.chain.map(marble => marble.distance), [10, 35, 60, 85, 110]);
+  assert.deepEqual(inserted.chain.map(marble => marble.color), [0, 1, 4, 2, 3]);
+  assert.equal(inserted.index, 2);
+  for (let i = 1; i < inserted.chain.length; i += 1) {
+    assert.ok(inserted.chain[i].distance - inserted.chain[i - 1].distance >= 25);
+  }
+});
+
+test("Zuma projectile collision detects the swept path, not just the final point", () => {
+  const track = buildZumaTrack(640, 420);
+  const targetDistance = 210;
+  const chain = [{ distance: targetDistance, color: 2, id: 7 }];
+  const from = pointOnZumaTrack(track, targetDistance - 45);
+  const to = pointOnZumaTrack(track, targetDistance + 45);
+  const hit = findZumaProjectileHit(track, chain, from, to);
+  assert.equal(hit?.index, 0);
 });
 
 test("Marble Run creates a moving chain and accepts an aimed shot", () => {
