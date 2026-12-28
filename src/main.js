@@ -22,6 +22,17 @@ import { createGomoku } from "./games/gomoku/game.js";
 import { createReversi } from "./games/reversi/game.js";
 import { createSudoku } from "./games/sudoku/game.js";
 import { createWordGuess } from "./games/wordguess/game.js";
+import { createTetris } from "./games/tetris/game.js";
+import { createWhack } from "./games/whack/game.js";
+import { createMissileCommand } from "./games/missilecommand/game.js";
+import { createLunarLander } from "./games/lunarlander/game.js";
+import { createCentipede } from "./games/centipede/game.js";
+import { createBomberGrid } from "./games/bombergrid/game.js";
+import { createQbert } from "./games/qbert/game.js";
+import { createBubbleShooter } from "./games/bubbleshooter/game.js";
+import { createMarbleRun } from "./games/marblerun/game.js";
+import { createPinball } from "./games/pinball/game.js";
+import { createKnifeHit } from "./games/knifehit/game.js";
 
 const canvas = document.querySelector("#gameCanvas");
 if (!canvas) throw new Error("Arcadey could not find #gameCanvas.");
@@ -69,7 +80,18 @@ window.ArcadeyGamePacks = Object.freeze({
   gomoku: environment => createGomoku(environment),
   reversi: environment => createReversi(environment),
   sudoku: environment => createSudoku(environment),
-  wordguess: environment => createWordGuess(environment)
+  wordguess: environment => createWordGuess(environment),
+  tetris: environment => createTetris(environment),
+  whack: environment => createWhack(environment),
+  missilecommand: environment => createMissileCommand(environment),
+  lunarlander: environment => createLunarLander(environment),
+  centipede: environment => createCentipede(environment),
+  bombergrid: environment => createBomberGrid(environment),
+  qbert: environment => createQbert(environment),
+  bubbleshooter: environment => createBubbleShooter(environment),
+  marblerun: environment => createMarbleRun(environment),
+  pinball: environment => createPinball(environment),
+  knifehit: environment => createKnifeHit(environment)
 });
 window.Arcadey = Object.freeze({
   version: runtime.version,
