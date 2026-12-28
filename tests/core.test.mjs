@@ -1,0 +1,138 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { clamp, lerp, wrap, normalize, seededRandom } from "../src/core/math.js";
+import { GameLoop } from "../src/core/game-loop.js";
+import { AnimationSystem } from "../src/core/animation-system.js";
+import { ParticleSystem } from "../src/core/particle-system.js";
+import { Camera2D } from "../src/core/camera-2d.js";
+import { Collision2D } from "../src/core/collision.js";
+import { SaveManager } from "../src/core/save-manager.js";
+
+test("math helpers handle bounds, wrapping and vectors", () => {
+  assert.equal(clamp(12, 0, 10), 10);
+  assert.equal(lerp(10, 20, 0.25), 12.5);
+  assert.equal(wrap(-1, 0, 5), 4);
+  assert.equal(wrap(6, 0, 5), 1);
+  const vector = normalize(3, 4);
+  assert.equal(vector.length, 5);
+  assert.equal(vector.x, 0.6);
+  assert.equal(vector.y, 0.8);
+  const randomA = seededRandom(42);
+  const randomB = seededRandom(42);
+  assert.equal(randomA(), randomB());
+});
+
+test("fixed-step loop advances deterministic updates and stops cleanly", () => {
+  let nextId = 1;
+  const frames = new Map();
+  let updates = 0;
+  let renders = 0;
+  const loop = new GameLoop({
+    requestFrame(callback) {
+      const id = nextId++;
+      frames.set(id, callback);
+      return id;
+    },
+    cancelFrame(id) { frames.delete(id); }
+  });
+  const flush = timestamp => {
+    const entry = frames.entries().next().value;
+    assert.ok(entry, "a frame should be queued");
+    frames.delete(entry[0]);
+    entry[1](timestamp);
+  };
+  loop.start({
+    update(dt) {
+      updates += 1;
+      assert.equal(dt, 1000 / 60);
+    },
+    render() { renders += 1; }
+  });
+  flush(100);
+  flush(117);
+  assert.equal(updates, 1);
+  assert.equal(renders, 2);
+  assert.equal(loop.running, true);
+  loop.stop();
+  assert.equal(loop.running, false);
+  assert.equal(frames.size, 0);
+});
+
+test("animation system interpolates values and completes once", () => {
+  const animations = new AnimationSystem();
+  const target = { x: 0 };
+  let completions = 0;
+  animations.to(target, { x: 100 }, {
+    duration: 100,
+    ease: "linear",
+    onComplete() { completions += 1; }
+  });
+  animations.update(50);
+  assert.equal(target.x, 50);
+  animations.update(50);
+  assert.equal(target.x, 100);
+  assert.equal(completions, 1);
+  assert.equal(animations.size, 0);
+});
+
+test("particle system emits, updates and expires bounded particles", () => {
+  const particles = new ParticleSystem({ maxParticles: 10, random: () => 0.5 });
+  particles.burst(20, 30, ["#fff", "#0ff"], 14, { lifeMin: 100, lifeMax: 100 });
+  assert.equal(particles.size, 10);
+  particles.update(50);
+  assert.equal(particles.size, 10);
+  particles.update(60);
+  assert.equal(particles.size, 0);
+});
+
+test("camera follows targets and converts screen/world coordinates", () => {
+  const camera = new Camera2D({ width: 640, height: 420 });
+  const target = { x: 120, y: 80 };
+  camera.follow(target, { smoothing: 12 });
+  camera.update(1000);
+  assert.ok(Math.abs(camera.x - target.x) < 1);
+  assert.ok(Math.abs(camera.y - target.y) < 1);
+  const screen = camera.worldToScreen(150, 100);
+  const world = camera.screenToWorld(screen.x, screen.y);
+  assert.ok(Math.abs(world.x - 150) < 1e-8);
+  assert.ok(Math.abs(world.y - 100) < 1e-8);
+});
+
+test("camera respects world bounds", () => {
+  const camera = new Camera2D({ width: 640, height: 420 });
+  camera.lookAt(-500, 3000).setBounds({ width: 1200, height: 900 });
+  camera.update(16);
+  assert.ok(camera.x >= 320 && camera.x <= 880);
+  assert.ok(camera.y >= 210 && camera.y <= 690);
+});
+
+test("collision helpers detect common 2D hit shapes", () => {
+  assert.equal(Collision2D.rectRect(
+    { x: 0, y: 0, width: 20, height: 20 },
+    { x: 10, y: 10, width: 20, height: 20 }
+  ), true);
+  assert.equal(Collision2D.circleCircle(
+    { x: 0, y: 0, radius: 5 },
+    { x: 9, y: 0, radius: 5 }
+  ), true);
+  assert.equal(Collision2D.circleRect(
+    { x: 5, y: 5, radius: 4 },
+    { x: 9, y: 5, width: 8, height: 8 }
+  ), true);
+  assert.equal(Collision2D.segmentCircle(
+    { x: 0, y: 0 },
+    { x: 20, y: 0 },
+    { x: 10, y: 2, radius: 3 }
+  ), true);
+});
+
+test("save manager safely stores values and falls back to memory", () => {
+  const storage = new SaveManager(null);
+  assert.equal(storage.load("scores", null), null);
+  assert.equal(storage.save("scores", { best: 42 }), true);
+  assert.deepEqual(storage.load("scores", {}), { best: 42 });
+  assert.equal(storage.has("scores"), true);
+  assert.equal(storage.remove("scores"), true);
+  assert.equal(storage.has("scores"), false);
+});
