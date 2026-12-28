@@ -15,6 +15,15 @@ import { findMatchGroups, createStableBoard, hasLegalMove } from "../src/games/g
 import { createTowerStack } from "../src/games/tower-stack/game.js";
 import { createDoodleHop } from "../src/games/doodle-hop/game.js";
 import { createGemPop } from "../src/games/gem-pop/game.js";
+import { createSnake } from "../src/games/snake/game.js";
+import { createPong } from "../src/games/pong/game.js";
+import { createBreakout } from "../src/games/breakout/game.js";
+import { createFlappy } from "../src/games/flappy/game.js";
+import { createInvaders } from "../src/games/invaders/game.js";
+import { createAsteroids } from "../src/games/asteroids/game.js";
+import { createFrogger } from "../src/games/frogger/game.js";
+import { createPacmaze } from "../src/games/pacmaze/game.js";
+import { createGalaga } from "../src/games/galaga/game.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
@@ -357,4 +366,22 @@ test("Gem Pop factory renders a board and accepts selection plus hint input", ()
   game.draw();
   assert.ok(game.score >= 0);
   assert.equal(game.ended, undefined);
+});
+
+
+test("classic arcade modules instantiate, update and draw independently", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    createSnake, createPong, createBreakout, createFlappy,
+    createInvaders, createAsteroids, createFrogger, createPacmaze, createGalaga
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    for (let frame = 0; frame < 3; frame += 1) game.update(16);
+    game.draw();
+    game.onDestroy?.();
+  }
 });
