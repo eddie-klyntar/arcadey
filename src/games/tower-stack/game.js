@@ -136,7 +136,7 @@ export function createTowerStack({ ctx, W = 640, H = 420, runtime, endGame = () 
 
   function reset() {
     blocks = [{ x: BASE_X, y: H - 42, w: BASE_WIDTH, h: BLOCK_HEIGHT, palette: 0 }];
-    moving = { x: -BASE_WIDTH - 24, y: H - 42 - BLOCK_HEIGHT, w: BASE_WIDTH, h: BLOCK_HEIGHT, direction: 1 };
+    moving = { x: -BASE_WIDTH - 24, y: H - 42 - BLOCK_HEIGHT, w: BASE_WIDTH, h: BLOCK_HEIGHT, direction: 1, speed: 185 };
     debris = [];
     score = 0;
     streak = 0;
