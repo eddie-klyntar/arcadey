@@ -12,7 +12,7 @@
 - Added collision helpers for AABBs, circles, points, segments and penetration information.
 - Added guarded persistent storage with in-memory fallback while retaining the existing save key.
 - Routed the existing game catalogue through the new engine lifecycle without changing game IDs or the 55-game catalogue.
-- Added eight dependency-free core regression tests and made the CI workflow run them on the development branch.
+- Added eleven dependency-free core regression tests and made the CI workflow run them on the development branch.
 - Kept \`main\` as the only deployment branch; development branch CI cannot publish over the live site.
 
 ## Migration boundaries
