@@ -1,4 +1,5 @@
 import { createArcadeyEngine } from "./core/game-engine.js";
+import { ARCADEY_RELEASE } from "./release.js";
 import * as MathUtils from "./core/math.js";
 import { createTowerStack } from "./games/tower-stack/game.js";
 import { createDoodleHop } from "./games/doodle-hop/game.js";
@@ -76,10 +77,12 @@ const runtime = Object.freeze({
   collision: engine.collision,
   storage: engine.storage,
   math: MathUtils,
-  version: "2.0.0-engine"
+  version: ARCADEY_RELEASE.version,
+  phase: ARCADEY_RELEASE.phase
 });
 
 window.ArcadeyRuntime = runtime;
+window.ArcadeyRelease = ARCADEY_RELEASE;
 window.ArcadeyGamePacks = Object.freeze({
   towerstack: environment => createTowerStack(environment),
   doodlehop: environment => createDoodleHop(environment),
@@ -139,6 +142,7 @@ window.ArcadeyGamePacks = Object.freeze({
 });
 window.Arcadey = Object.freeze({
   version: runtime.version,
+  phase: runtime.phase,
   engine,
   core: Object.freeze({
     GameLoop: engine.loop.constructor,
