@@ -439,7 +439,7 @@ Object.assign(creators,extraCreators);
 // Swipe support for 2048.
 let touchStart=null;canvas.addEventListener('pointerdown',e=>{if(activeId==='2048'){touchStart=canvasPoint(e);}});canvas.addEventListener('pointerup',e=>{if(activeId==='2048'&&touchStart&&active){const p=canvasPoint(e),dx=p.x-touchStart.x,dy=p.y-touchStart.y;if(Math.max(Math.abs(dx),Math.abs(dy))>25){const k=Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp');active.key({key:k});}touchStart=null;}});
 /* Arcadey gameplay polish pack. Loaded inside the main application closure. */
-const heldKeys = new Set();
+const heldKeys = runtime?.input?.keys || new Set();
 const keyName = k => String(k || '').toLowerCase();
 const isHeld = (...keys) => keys.some(k => heldKeys.has(keyName(k)));
 const clamp01 = n => Math.max(0, Math.min(1, n));
@@ -844,10 +844,12 @@ setControls = function(id){
   }
 };
 
-/* Better keyboard state for analog/continuous movement. */
-window.addEventListener('keydown',e=>{heldKeys.add(keyName(e.key));if(e.key===' ')heldKeys.add(' ');});
-window.addEventListener('keyup',e=>{heldKeys.delete(keyName(e.key));if(e.key===' ')heldKeys.delete(' ');});
-window.addEventListener('blur',()=>heldKeys.clear());
+/* Continuous movement reads the same key state maintained by InputManager. */
+if(!runtime?.input){
+  window.addEventListener('keydown',e=>heldKeys.add(keyName(e.key)));
+  window.addEventListener('keyup',e=>heldKeys.delete(keyName(e.key)));
+  window.addEventListener('blur',()=>heldKeys.clear());
+}
 
 /* Canvas resolution: render at device pixel ratio while retaining the 640×420 game coordinate system. */
 const pixelRatio=Math.min(2.5,Math.max(1,window.devicePixelRatio||1));
