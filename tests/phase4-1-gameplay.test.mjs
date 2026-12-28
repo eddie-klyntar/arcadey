@@ -113,7 +113,7 @@ test("Rhythm Tap uses a fixed tempo, a non-random chart and timing grades", () =
   assert.equal(RHYTHM_BPM, 112);
   assert.equal(RHYTHM_PATTERN.length, 32);
   assert.ok(RHYTHM_PATTERN.some(lane => lane === -1));
-  assert.equal(rhythmNoteTime(2) - rhythmNoteTime(0), 60000 / RHYTHM_BPM);
+  assert.ok(Math.abs((rhythmNoteTime(2) - rhythmNoteTime(0)) - 60000 / RHYTHM_BPM) < 1e-9);
   assert.equal(gradeRhythmTiming(0).label, "PERFECT");
   assert.equal(gradeRhythmTiming(65).label, "GREAT");
   assert.equal(gradeRhythmTiming(120).label, "GOOD");
