@@ -34,6 +34,17 @@ import { createGomoku } from "../src/games/gomoku/game.js";
 import { createReversi } from "../src/games/reversi/game.js";
 import { createSudoku } from "../src/games/sudoku/game.js";
 import { createWordGuess } from "../src/games/wordguess/game.js";
+import { createTetris } from "../src/games/tetris/game.js";
+import { createWhack } from "../src/games/whack/game.js";
+import { createMissileCommand } from "../src/games/missilecommand/game.js";
+import { createLunarLander } from "../src/games/lunarlander/game.js";
+import { createCentipede } from "../src/games/centipede/game.js";
+import { createBomberGrid } from "../src/games/bombergrid/game.js";
+import { createQbert } from "../src/games/qbert/game.js";
+import { createBubbleShooter } from "../src/games/bubbleshooter/game.js";
+import { createMarbleRun } from "../src/games/marblerun/game.js";
+import { createPinball } from "../src/games/pinball/game.js";
+import { createKnifeHit } from "../src/games/knifehit/game.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
@@ -439,4 +450,23 @@ test("2048, Minesweeper and board modules accept real player actions", () => {
   word.key({ key: "A" });
   word.key({ key: "Enter" });
   word.draw();
+});
+
+
+test("arcade action modules instantiate, update and draw independently", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    createTetris, createWhack, createMissileCommand, createLunarLander,
+    createCentipede, createBomberGrid, createQbert, createBubbleShooter,
+    createMarbleRun, createPinball, createKnifeHit
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    for (let frame = 0; frame < 2; frame += 1) game.update(16);
+    game.draw();
+    game.key?.({ key: " " });
+  }
 });
