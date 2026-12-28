@@ -4,51 +4,64 @@ A browser-based arcade collection with **55 games** and **100 visual themes**. T
 
 ## Runtime architecture
 
-Arcadey 2.0 introduces a modular runtime under `src/core/`. The current game collection is retained behind a compatibility boundary while games are migrated to richer, independent modules in later phases.
+Arcadey 2.0 introduces a modular runtime under \`src/core/\`.
 
-- `src/main.js` — browser entry point; creates the engine and then loads the compatible game catalogue.
-- `src/app.js` — existing lobby, catalogue and game factories, now connected to the shared engine lifecycle.
-- `src/core/game-engine.js` — lifecycle coordinator for input, fixed-step updates, drawing, particles, animation, audio and storage.
-- `src/core/game-loop.js` — requestAnimationFrame renderer with a fixed 60 Hz simulation step, bounded catch-up and hidden-tab time reset.
-- `src/core/input-manager.js` — shared keyboard, pointer, touch and canvas coordinate handling.
-- `src/core/audio-manager.js` — lazily unlocked Web Audio context, shared gain stage, tone and noise effects.
-- `src/core/animation-system.js` — cancellable numeric tweens and reusable easing curves.
-- `src/core/particle-system.js` — bounded particle pool, bursts, trails, gravity, drag and canvas rendering.
-- `src/core/camera-2d.js` — smoothed target following, world bounds, zoom, shake and coordinate transforms.
-- `src/core/collision.js` — common AABB, circle, segment and point collision helpers.
-- `src/core/save-manager.js` — guarded local persistence with in-memory fallback.
-- `src/core/math.js` — reusable deterministic math and random helpers.
-- `src/core/index.js` — public core exports.
-- `src/premium-overrides.js` — retained reference source for the current gameplay polish pack; its code is already bundled into `src/app.js` and must not be loaded as a second script.
+- \`src/main.js\` — browser entry point; creates the engine, registers the modular flagship games, then loads the compatible catalogue.
+- \`src/app.js\` — existing lobby, catalogue and legacy game factories, connected to the shared engine lifecycle.
+- \`src/core/game-engine.js\` — lifecycle coordinator for input, fixed-step updates, drawing, particles, animation, audio and storage.
+- \`src/core/game-loop.js\` — requestAnimationFrame renderer with a fixed 60 Hz simulation step, bounded catch-up and hidden-tab time reset.
+- \`src/core/input-manager.js\` — shared keyboard, pointer, touch and canvas coordinate handling.
+- \`src/core/audio-manager.js\` — lazily unlocked Web Audio context, shared gain stage, tone and noise effects.
+- \`src/core/animation-system.js\` — cancellable numeric tweens and reusable easing curves.
+- \`src/core/particle-system.js\` — bounded particle pool, bursts, trails, gravity, drag and canvas rendering.
+- \`src/core/camera-2d.js\` — smoothed target following, world bounds, zoom, shake and coordinate transforms.
+- \`src/core/collision.js\` — common AABB, circle, segment and point collision helpers.
+- \`src/core/save-manager.js\` — guarded local persistence with in-memory fallback.
+- \`src/core/math.js\` — reusable deterministic math and random helpers.
+
+## Flagship game modules
+
+The first Arcadey 2.0 game rebuilds are isolated from the legacy catalogue:
+
+- \`src/games/tower-stack/game.js\` — moving block placement, overlap slicing, falling cut-offs, perfect streaks, escalating speed and a vertically following camera.
+- \`src/games/doodle-hop/game.js\` — custom-drawn character, procedural reachable platforms, auto-bounce physics, moving/breaking/spring platforms, coins, enemies and upward camera tracking.
+- \`src/games/gem-pop/game.js\` — match-three board, legal move validation, drag/tap swaps, cascading gravity, special row/column/rainbow gems, level targets and hint search.
+- \`src/games/gem-pop/logic.js\` — reusable match grouping, move validation, initial-board generation and hint lookup.
+
+These game factories are registered by \`src/main.js\` against the existing catalogue IDs (\`towerstack\`, \`doodlehop\`, \`match3\`). The remaining games continue to use their existing factories and are migrated in subsequent batches.
 
 ## Game update contract
 
-The legacy catalogue is preserved with its existing factory shape. A game factory returns an object that may implement:
+A game factory returns an object that may implement:
 
-- `update(dtMs)` — simulation update, called at a fixed 60 Hz with milliseconds.
-- `draw()` — render the current frame.
-- `getHud()` — return optional `{ left, right }` HUD strings.
-- `keydown(event)`, `keyup(event)`, `key(event)` — keyboard input hooks.
-- `pointer(x, y, button, event)`, `move(x, y, event)`, `pointerUp(x, y, event)` — pointer/touch hooks.
+- \`update(dtMs)\` — simulation update, called at a fixed 60 Hz with milliseconds.
+- \`draw()\` — render the current frame.
+- \`getHud()\` — return optional \`{ left, right }\` HUD strings.
+- \`key(event)\`, \`keydown(event)\`, \`keyup(event)\` — keyboard and touch-button hooks.
+- \`pointer(x, y, button, event)\`, \`move(x, y, event)\`, \`pointerUp(x, y, event)\` — pointer/touch hooks.
+- \`onDestroy()\` — optional per-game cleanup when a session ends.
 
-New and rebuilt games should prefer the shared managers exposed as `window.ArcadeyRuntime`: `engine`, `input`, `audio`, `animations`, `particles`, `camera`, `collision`, `storage`, and `math`. Game-specific state should remain inside the game instance, and a game should not create its own global animation loop or duplicate global input listeners.
+New and rebuilt games should prefer the shared managers exposed as \`window.ArcadeyRuntime\`: \`engine\`, \`input\`, \`audio\`, \`animations\`, \`particles\`, \`camera\`, \`collision\`, \`storage\`, and \`math\`. Game-specific state stays inside the game instance, and a game should not create its own global animation loop or duplicate global input listeners.
 
-## Development
+The compatibility catalogue retains \`src/premium-overrides.js\` as a reference source. Its code is already bundled into \`src/app.js\` and must not be loaded as a second script.
 
-Requires Node.js 22 or newer for the dependency-free test suite.
+## Development and tests
 
-```bash
+Requires Node.js 22 or newer.
+
+\`\`\`bash
+npm run check
 npm test
-```
+\`\`\`
 
-The test suite uses Node's built-in test runner; there are no runtime dependencies or build step. The browser app runs directly as static ES modules.
+The test suite uses Node's built-in runner and has no runtime dependencies. It covers the shared systems, the 55-game / 100-theme catalogue integrity, flagship rule helpers, and headless factory smoke tests for Tower Stack, Doodle Hop and Gem Pop.
 
 ## GitHub Pages
 
-- `index.html` is the primary Pages entry point.
-- `arcadey_gpt.html` is an alias page using the same modular bootstrap.
-- The Pages workflow runs the core tests on `main` and `arcadey-2.0-engine`.
-- Only `main` is deployed. The development branch never overwrites the live site.
+- \`index.html\` is the primary Pages entry point.
+- \`arcadey_gpt.html\` is an alias page using the same modular bootstrap.
+- The Pages workflow runs syntax checks and tests on \`main\`, \`arcadey-2.0-engine\` and \`arcadey-phase2-flagships\`.
+- Only \`main\` is deployed. Development branches do not overwrite the live site.
 - For manual setup, choose **Settings → Pages → Build and deployment → GitHub Actions**.
 
 ## Progressive web app
@@ -57,4 +70,4 @@ The app manifest and service worker support installation and app-shell caching o
 
 ## Compatibility and migration notes
 
-Scores and preferences continue using the existing `arcade-atlas-v1` local-storage key. The first engine phase intentionally preserves current game factory behavior; deep per-game redesigns, game-specific art packs and progression systems are subsequent milestones.
+Scores and preferences continue using the existing \`arcade-atlas-v1\` local-storage key. The 55-game catalogue and 100 visual themes are preserved. Phase Two currently rebuilds the three flagship games above; the remaining games have not yet been individually migrated.
