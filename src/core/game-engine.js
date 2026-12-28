@@ -98,9 +98,14 @@ export class ArcadeyEngine {
 
   stop() {
     this.loop.stop();
+    const previousGame = this.currentGame;
     this.input.setGame(null);
     this.animations.cancelAll();
     this.particles.clear();
+    if (previousGame && typeof previousGame.onDestroy === "function") {
+      try { previousGame.onDestroy(); }
+      catch (error) { console.warn("[Arcadey] Game cleanup failed.", error); }
+    }
     this.currentGame = null;
     this.currentGameId = null;
     this.paused = false;

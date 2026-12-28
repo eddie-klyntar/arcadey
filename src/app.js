@@ -213,11 +213,13 @@ function setControls(id){const row=$('#controlRow');row.innerHTML='';flagMode=fa
 else if(id==='wordguess'){['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach(line=>line.split('').forEach(k=>add(k,k)));add('⌫','Backspace',true);add('ENTER','Enter',true);}
 else if(id==='sudoku'){for(let n=1;n<=9;n++)add(String(n),String(n));add('CLEAR','Backspace',true);}
 else if(['pacmaze','qbert','bombergrid','snakearena','trafficdash','lanerunner','platformquest','asteroiddodge'].includes(id)){add('▲','ArrowUp');add('◀','ArrowLeft');add('▼','ArrowDown');add('▶','ArrowRight');add('ACTION',' ',true);}
-else if(['galaga','centipede','missilecommand','towerstack','knifehit','colorswitch','pinball','doodlehop','jetpackdash','helixdrop'].includes(id)){add('◀','ArrowLeft');add('ACTION / FIRE',' ',true);add('▶','ArrowRight');}
+else if(id==='doodlehop'){add('◀ STEER','ArrowLeft');add('▶ STEER','ArrowRight');}
+else if(['galaga','centipede','missilecommand','towerstack','knifehit','colorswitch','pinball','jetpackdash','helixdrop'].includes(id)){add('◀','ArrowLeft');add('ACTION / FIRE',' ',true);add('▶','ArrowRight');}
 else if(id==='fruitslice'){add('SLICE',' ',true);}
 else if(id==='minigolf'||id==='poolbreak'){add('AIM WITH POINTER / TOUCH',' ',true);}
 else if(id==='bubbleshooter'||id==='marblerun'){add('SHOOT / INSERT',' ',true);}
-else if(id==='match3'||id==='blockudoku'||id==='lightsout'||id==='pegsolitaire'||id==='watersort'||id==='parkingjam'||id==='mahjongpairs'||id==='solitaire'||id==='reversi'||id==='checkers'||id==='gomoku'){add('TAP THE BOARD',' ',true);}
+else if(id==='match3'){add('HINT','h',true);}
+else if(id==='blockudoku'||id==='lightsout'||id==='pegsolitaire'||id==='watersort'||id==='parkingjam'||id==='mahjongpairs'||id==='solitaire'||id==='reversi'||id==='checkers'||id==='gomoku'){add('TAP THE BOARD',' ',true);}
 else if(id==='threes'){add('▲','ArrowUp');add('◀','ArrowLeft');add('▼','ArrowDown');add('▶','ArrowRight');}
 else if(id==='rhythmtap'){['D','F','J','K'].forEach(k=>add(k,k,true));}
 if(!row.children.length){add('◀','ArrowLeft');add('ACTION',' ',true);add('▶','ArrowRight');}
@@ -243,7 +245,7 @@ function launchGame(id){
   flagMode=false;played++;persist();updateStats();
   const maker=creators[id];
   if(typeof maker!=='function'){setHUD('Unavailable','This game is not registered.');return;}
-  active=maker();
+  active=maker({ctx,canvas,W,H,runtime,endGame,beep});
   setHUD('In progress','<strong>Score:</strong> 0');
   if(runtime?.engine){
     runtime.engine.start(active,{
@@ -434,6 +436,8 @@ const extraCreators={
  rhythmtap(){const lanes=['D','F','J','K'],notes=[],keys={},colors=['#ff7595','#6bd7b8','#ffce68','#8da6ff'];let score=0,combo=0,time=45,t=0,spawn=0;return{score:0,getHud:()=>({left:'HIT D F J K WHEN NOTES REACH THE LINE',right:`<strong>Score:</strong> ${score} · <strong>Combo:</strong> ${combo}`}),key(e){const i=lanes.indexOf(e.key.toUpperCase());if(i<0)return;const n=notes.filter(n=>n.lane===i).sort((a,b)=>Math.abs(a.y-350)-Math.abs(b.y-350))[0];if(n&&Math.abs(n.y-350)<55){notes.splice(notes.indexOf(n),1);score+=Math.max(10,50-Math.abs(n.y-350));combo++;this.score=score;beep(400+i*100,.045);}else combo=0;},pointer(x){const i=clamp(Math.floor(x/(W/4)),0,3);this.key({key:lanes[i]});},update(dt){time-=dt/1000;spawn+=dt;if(spawn>420){spawn=0;notes.push({lane:randInt(4),y:-20});}notes.forEach(n=>n.y+=dt*.34);if(notes.some(n=>n.y>405)){combo=0;notes.splice(0,notes.filter(n=>n.y>405).length);}if(time<=0)endGame('Track complete!');},draw(){clear('#14182b');for(let i=0;i<4;i++){rounded(65+i*130,30,116,360,10,'#262d43');drawText(lanes[i],123+i*130,382,22,colors[i]);}ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(55,350);ctx.lineTo(585,350);ctx.stroke();notes.forEach(n=>{ctx.fillStyle=colors[n.lane];ctx.beginPath();ctx.arc(123+n.lane*130,n.y,17,0,Math.PI*2);ctx.fill();});drawText('RHYTHM TAP',W/2,20,12,'#dbe1f7');}};}
 };
 Object.assign(creators,extraCreators);
+// Flagship game packs are loaded by src/main.js before the legacy catalogue.
+Object.assign(creators,window.ArcadeyGamePacks || {});
 
 // Frogger home pads alignment correction handled by game drawing; all games use the same canvas.
 // Swipe support for 2048.
