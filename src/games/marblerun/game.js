@@ -1,0 +1,10 @@
+import { clear, fillText, circle, clamp } from "../shared/canvas-kit.js";
+const COLORS=["#ef637a","#5bbce7","#efc55d","#66c995","#a77be0"];
+export function createMarbleRun({ctx,W=640,H=420,beep=()=>{},endGame=()=>{}}={}){
+ let chain,shot,score,ended,current,progress,spawnTimer;
+ function reset(){chain=Array.from({length:16},(_,i)=>({x:60+i*20,y:130+Math.sin(i*.42)*18,c:Math.floor(Math.random()*COLORS.length)}));shot=null;score=0;ended=false;current=Math.floor(Math.random()*COLORS.length);progress=0;spawnTimer=0;}
+ function insert(x,y){if(ended||shot)return;const dx=x-W/2,dy=y-H+28,len=Math.hypot(dx,dy)||1;shot={x:W/2,y:H-28,vx:dx/len*420,vy:dy/len*420,c:current};}
+ function update(dt){if(ended)return;const s=dt/1000;progress+=dt*.00004;chain.forEach(m=>{m.x+=28*s;if(m.x>W-25){ended=true;endGame("Marbles reached the exit!");}});if(shot){shot.x+=shot.vx*s;shot.y+=shot.vy*s;const i=chain.findIndex(m=>Math.hypot(m.x-shot.x,m.y-shot.y)<20);if(i>=0||shot.y<70||shot.x<20||shot.x>W-20){const at=i<0?chain.length:i;chain.splice(at,0,{x:shot.x,y:shot.y,c:shot.c});let left=at,right=at;while(left>0&&chain[left-1].c===shot.c)left--;while(right<chain.length-1&&chain[right+1].c===shot.c)right++;if(right-left+1>=3){const n=right-left+1;chain.splice(left,n);score+=n*25;beep(700,.06,"triangle",.03);}shot=null;current=Math.floor(Math.random()*COLORS.length);}}}
+ function draw(){clear(ctx,W,H,"#172339");ctx.strokeStyle="#5a6f8b";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(28,130);ctx.bezierCurveTo(180,80,260,220,430,155);ctx.lineTo(W-20,155);ctx.stroke();chain.forEach(m=>circle(ctx,m.x,m.y,12,COLORS[m.c],"#fff",1.5));circle(ctx,W/2,H-28,14,COLORS[current],"#fff",2);if(shot)circle(ctx,shot.x,shot.y,12,COLORS[shot.c],"#fff",2);fillText(ctx,"MARBLE RUN",W/2,24,15,"#e8efff");fillText(ctx,"SCORE "+score,W/2,H-8,10,"#d7e1f4");}
+ reset();return {get score(){return score;},getHud:()=>({left:"AIM / TAP TO INSERT A MARBLE · MATCH 3",right:"<strong>Score:</strong> "+score+" · <strong>Chain:</strong> "+chain.length}),pointer(x,y){insert(x,y);},move(){},update,draw};
+}
