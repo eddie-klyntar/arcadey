@@ -237,6 +237,8 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
   let lastPlatformY;
   let lastSafePlatform;
   let gameApi;
+  let tapSteer = 0;
+  let tapSteerTimer = 0;
 
   function reset() {
     player = { x: W / 2, y: H - 78, vx: 0, vy: -505, width: 30, height: 38, squashX: 1, squashY: 1, facing: 1 };
@@ -246,6 +248,8 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
     coinScore = 0;
     time = 0;
     touchTarget = null;
+    tapSteer = 0;
+    tapSteerTimer = 0;
     gameOver = false;
     levelPulse = 0;
     platforms = [
@@ -306,6 +310,11 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
     const seconds = dt / 1000;
     let direction = 0;
     if (input) direction = input.axis("arrowleft", "arrowright") || input.axis("a", "d");
+    if (tapSteerTimer > 0) {
+      tapSteerTimer = Math.max(0, tapSteerTimer - dt);
+      if (!direction && touchTarget == null) direction = tapSteer;
+      if (tapSteerTimer === 0) tapSteer = 0;
+    }
     if (touchTarget != null) direction = clamp((touchTarget - player.x) / 75, -1, 1);
     const targetVx = direction * 315;
     player.vx = lerp(player.vx, targetVx, Math.min(1, seconds * 8));
@@ -471,6 +480,13 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
       if (input && input.pointer.down) touchTarget = x;
     },
     pointerUp() { touchTarget = null; },
+    key(event) {
+      if (event.key === "ArrowLeft" || String(event.key).toLowerCase() === "a") {
+        tapSteer = -1; tapSteerTimer = 220;
+      } else if (event.key === "ArrowRight" || String(event.key).toLowerCase() === "d") {
+        tapSteer = 1; tapSteerTimer = 220;
+      }
+    },
     update,
     draw,
     onDestroy() {
