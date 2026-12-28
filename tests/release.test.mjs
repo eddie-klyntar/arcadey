@@ -49,6 +49,6 @@ test("HTML, game launcher and offline cache expose the release metadata", async 
   }
   assert.ok(app.includes("GAME_VERSIONS[g.id]"));
   assert.ok(app.includes("GAME_VERSIONS[id]"));
-  assert.ok(serviceWorker.includes("arcadey-shell-v11"));
+  assert.ok(serviceWorker.includes("arcadey-shell-v12"));
   assert.ok(serviceWorker.includes("'./src/release.js'"));
 });
