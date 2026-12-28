@@ -45,6 +45,20 @@ import { createBubbleShooter } from "../src/games/bubbleshooter/game.js";
 import { createMarbleRun } from "../src/games/marblerun/game.js";
 import { createPinball } from "../src/games/pinball/game.js";
 import { createKnifeHit } from "../src/games/knifehit/game.js";
+import { createFruitSlice } from "../src/games/fruitslice/game.js";
+import { createJetpackDash } from "../src/games/jetpackdash/game.js";
+import { createColorSwitch } from "../src/games/colorswitch/game.js";
+import { createHelixDrop } from "../src/games/helixdrop/game.js";
+import { createTrafficDash } from "../src/games/trafficdash/game.js";
+import { createLaneRunner } from "../src/games/lanerunner/game.js";
+import { createPlatformQuest } from "../src/games/platformquest/game.js";
+import { createMiniGolf } from "../src/games/minigolf/game.js";
+import { createPoolBreak } from "../src/games/poolbreak/game.js";
+import { createSnakeArena } from "../src/games/snakearena/game.js";
+import { createAsteroidDodge } from "../src/games/asteroiddodge/game.js";
+import { createRhythmTap } from "../src/games/rhythmtap/game.js";
+import { createBlockudoku } from "../src/games/blockudoku/game.js";
+import { createColorLines } from "../src/games/colorlines/game.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
@@ -468,5 +482,26 @@ test("arcade action modules instantiate, update and draw independently", () => {
     for (let frame = 0; frame < 2; frame += 1) game.update(16);
     game.draw();
     game.key?.({ key: " " });
+  }
+});
+
+
+test("runner, sports, rhythm and remaining puzzle modules instantiate and draw", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    createFruitSlice, createJetpackDash, createColorSwitch, createHelixDrop,
+    createTrafficDash, createLaneRunner, createPlatformQuest, createMiniGolf,
+    createPoolBreak, createSnakeArena, createAsteroidDodge, createRhythmTap,
+    createBlockudoku, createColorLines
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    for (let frame = 0; frame < 2; frame += 1) game.update(16);
+    game.draw();
+    game.key?.({ key: " " });
+    game.pointer?.(320, 210, 0);
   }
 });
