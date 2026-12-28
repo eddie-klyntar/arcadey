@@ -324,7 +324,7 @@ export function createTowerStack({ ctx, W = 640, H = 420, runtime, endGame = () 
   gameApi = {
     score,
     getHud: () => ({ left: "TAP / SPACE TO DROP · PERFECT STREAK " + streak, right: "<strong>Score:</strong> " + score + " · <strong>Floors:</strong> " + Math.max(0, blocks.length - 1) }),
-    keydown(event) {
+    key(event) {
       if (event.key === " " || event.key === "ArrowDown" || event.key === "Enter") {
         event.preventDefault?.();
         dropBlock();
