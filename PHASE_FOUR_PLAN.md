@@ -81,5 +81,5 @@ A game is not complete merely because it imports, instantiates, updates and draw
   - Rhythm Tap: deterministic 112 BPM 4/4 beat chart, timing windows, Perfect/Great/Good/Miss feedback, combo scoring and metronome pulse.
   - Pinball: parked plunger ball, explicit launch, lane feed, bumper physics, working flipper controls, lives and drain state.
 - Those five games are versioned `1.1.0 · Phase 4.1`; the remaining 50 retain `1.0.0 · Phase Three` until their own gameplay revision is complete.
-- Added eight Phase 4.1 regression tests; latest branch CI passed **36/36 tests** and `npm run check`.
+- Added eight Phase 4.1 regression tests; latest branch CI passed **37/37 tests** and `npm run check`.
 - Manual browser/device playtesting is still required; automated tests do not establish the final feel or visual quality.
