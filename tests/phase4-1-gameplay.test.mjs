@@ -7,6 +7,7 @@ import {
   pointOnZumaTrack,
   findZumaMatch,
   resolveZumaMatch,
+  normalizeZumaChain,
   createMarbleRun
 } from "../src/games/marblerun/game.js";
 import {
@@ -72,6 +73,14 @@ test("Zuma insertion logic removes groups and resolves joined chain reactions", 
   assert.deepEqual(resolved.removed, ["blue", "blue", "blue", "red", "red", "red"]);
   assert.deepEqual(resolved.remaining, []);
   assert.equal(resolved.removedCount, 6);
+});
+
+test("Zuma chain compresses removed gaps and keeps uniform spacing", () => {
+  const chain = [
+    { distance: 10 }, { distance: 35 }, { distance: 110 }, { distance: 135 }
+  ];
+  normalizeZumaChain(chain);
+  assert.deepEqual(chain.map(marble => marble.distance), [10, 35, 60, 85]);
 });
 
 test("Marble Run creates a moving chain and accepts an aimed shot", () => {
