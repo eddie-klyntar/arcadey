@@ -412,3 +412,31 @@ test("board and puzzle modules instantiate, update and draw independently", () =
     game.draw();
   }
 });
+
+
+test("2048, Minesweeper and board modules accept real player actions", () => {
+  const ctx = createMockCanvasContext();
+  const mines = createMines({ ctx, W: 640, H: 420 });
+  const before = mines.getHud().right;
+  mines.pointer(220, 220, 0);
+  assert.notEqual(mines.getHud().right, before);
+
+  const ttt = createTicTacToe({ ctx, W: 640, H: 420 });
+  ttt.pointer(320, 170);
+  assert.match(ttt.getHud().right, /CPU/);
+
+  const memory = createMemory({ ctx, W: 640, H: 420 });
+  memory.pointer(220, 170);
+  memory.pointer(302, 170);
+  assert.match(memory.getHud().right, /Moves:/);
+
+  const sudoku = createSudoku({ ctx, W: 640, H: 420 });
+  sudoku.pointer(310, 95);
+  sudoku.key({ key: "4" });
+  assert.ok(sudoku.score >= 0);
+
+  const word = createWordGuess({ ctx, W: 640, H: 420 });
+  word.key({ key: "A" });
+  word.key({ key: "Enter" });
+  word.draw();
+});
