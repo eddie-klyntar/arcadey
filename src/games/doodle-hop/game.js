@@ -236,6 +236,7 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
   let levelPulse;
   let lastPlatformY;
   let lastSafePlatform;
+  let gameApi;
 
   function reset() {
     player = { x: W / 2, y: H - 78, vx: 0, vy: -505, width: 30, height: 38, squashX: 1, squashY: 1, facing: 1 };
@@ -365,6 +366,7 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
         } else {
           gameOver = true;
           score = Math.max(score, Math.floor((startY - highestY) / 10) + coinScore * 25);
+          if (gameApi) gameApi.score = score;
           endGame("A little bug got you!");
           return;
         }
@@ -373,6 +375,7 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
 
     highestY = Math.min(highestY, player.y);
     score = Math.max(score, Math.floor((startY - highestY) / 10) + coinScore * 25);
+    if (gameApi) gameApi.score = score;
     player.squashX = lerp(player.squashX, 1, Math.min(1, seconds * 7));
     player.squashY = lerp(player.squashY, 1, Math.min(1, seconds * 7));
     levelPulse = Math.max(0, levelPulse - seconds * 2.3);
@@ -387,6 +390,7 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
     const worldBottom = cameraY() + H / 2;
     if (player.y - player.height > worldBottom + 34) {
       gameOver = true;
+      if (gameApi) gameApi.score = score;
       endGame("Missed the next platform!");
       return;
     }
@@ -456,7 +460,7 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
   }
 
   reset();
-  return {
+  gameApi = {
     score,
     getHud: () => ({ left: "STEER ← → / A D · LAND ON EVERY PLATFORM", right: "<strong>Height:</strong> " + score + " · <strong>Coins:</strong> " + coinScore }),
     keydown(event) {
@@ -473,4 +477,5 @@ export function createDoodleHop({ ctx, W = 640, H = 420, runtime, endGame = () =
       camera && camera.reset({ x: W / 2, y: H / 2 });
     }
   };
+  return gameApi;
 }
