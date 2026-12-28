@@ -39,6 +39,7 @@ export class ArcadeyEngine {
     if (this.destroyed) throw new Error("Cannot start a destroyed ArcadeyEngine.");
     if (!game || typeof game !== "object") throw new TypeError("A game instance is required.");
     this.stop();
+    this.camera.reset();
     this.currentGame = game;
     this.currentGameId = options.id || null;
     this.paused = false;
