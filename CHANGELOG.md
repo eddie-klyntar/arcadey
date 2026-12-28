@@ -9,7 +9,7 @@
 - Rhythm Tap: replaced random note spawning with a deterministic 112 BPM chart, timing windows, grade feedback, combo scoring and beat pulse.
 - Pinball: changed the ball to a parked/plunger start, added an explicit launch, flipper contact/activation, bumper scoring, lives and drain behaviour.
 - Versioned the five mechanics-revised games as `v1.1.0 · Phase 4.1`; unchanged games retain their Phase Three `v1.0.0` baseline.
-- Added dedicated Phase 4.1 regression coverage. The first passing CI run completed with 36/36 tests; browser and physical-device playtesting remains outstanding.
+- Added dedicated Phase 4.1 regression coverage. The latest branch CI run completed with 37/37 tests; browser and physical-device playtesting remains outstanding.
 
 ## v2.3.0 — Phase Three: Complete 55-game migration and version labels
 
