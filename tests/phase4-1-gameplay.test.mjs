@@ -156,6 +156,21 @@ test("Marble Run creates a moving chain and accepts an aimed shot", () => {
   game.draw();
 });
 
+test("Marble Run projectile reaches a moving chain marble and records an actual hit", () => {
+  const game = createMarbleRun({ ctx: createMockCanvasContext(), W: 640, H: 420 });
+  const before = game.getState();
+  const track = buildZumaTrack(640, 420);
+  const target = pointOnZumaTrack(track, before.chain[6].distance);
+  game.move(target.x, target.y);
+  game.pointer(target.x, target.y);
+  for (let frame = 0; frame < 100 && !game.getState().lastShotResult; frame += 1) {
+    game.update(1000 / 60);
+  }
+  assert.equal(game.getState().lastShotResult, "hit", "a shot aimed at the chain must collide before leaving the playfield");
+  assert.ok(game.getState().chain.length >= 15, "a non-matching hit inserts a marble instead of deleting the chain");
+  assert.ok(game.getState().minimumSpacing === null || game.getState().minimumSpacing >= 25);
+});
+
 test("Word Guess rejects non-letters and words outside its accepted dictionary", () => {
   const game = createWordGuess({ ctx: createMockCanvasContext(), W: 640, H: 420 });
   game.key({ key: "1" });
