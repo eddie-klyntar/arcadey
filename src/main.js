@@ -12,6 +12,16 @@ import { createAsteroids } from "./games/asteroids/game.js";
 import { createFrogger } from "./games/frogger/game.js";
 import { createPacmaze } from "./games/pacmaze/game.js";
 import { createGalaga } from "./games/galaga/game.js";
+import { create2048 } from "./games/2048/game.js";
+import { createMines } from "./games/mines/game.js";
+import { createTicTacToe } from "./games/tictactoe/game.js";
+import { createConnect4 } from "./games/connect4/game.js";
+import { createMemory } from "./games/memory/game.js";
+import { createSimon } from "./games/simon/game.js";
+import { createGomoku } from "./games/gomoku/game.js";
+import { createReversi } from "./games/reversi/game.js";
+import { createSudoku } from "./games/sudoku/game.js";
+import { createWordGuess } from "./games/wordguess/game.js";
 
 const canvas = document.querySelector("#gameCanvas");
 if (!canvas) throw new Error("Arcadey could not find #gameCanvas.");
@@ -49,7 +59,17 @@ window.ArcadeyGamePacks = Object.freeze({
   asteroids: environment => createAsteroids(environment),
   frogger: environment => createFrogger(environment),
   pacmaze: environment => createPacmaze(environment),
-  galaga: environment => createGalaga(environment)
+  galaga: environment => createGalaga(environment),
+  "2048": environment => create2048(environment),
+  mines: environment => createMines(environment),
+  tictactoe: environment => createTicTacToe(environment),
+  connect4: environment => createConnect4(environment),
+  memory: environment => createMemory(environment),
+  simon: environment => createSimon(environment),
+  gomoku: environment => createGomoku(environment),
+  reversi: environment => createReversi(environment),
+  sudoku: environment => createSudoku(environment),
+  wordguess: environment => createWordGuess(environment)
 });
 window.Arcadey = Object.freeze({
   version: runtime.version,
