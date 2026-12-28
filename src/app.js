@@ -213,7 +213,8 @@ function setControls(id){const row=$('#controlRow');row.innerHTML='';flagMode=fa
 else if(id==='wordguess'){['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].forEach(line=>line.split('').forEach(k=>add(k,k)));add('⌫','Backspace',true);add('ENTER','Enter',true);}
 else if(id==='sudoku'){for(let n=1;n<=9;n++)add(String(n),String(n));add('CLEAR','Backspace',true);}
 else if(['pacmaze','qbert','bombergrid','snakearena','trafficdash','lanerunner','platformquest','asteroiddodge'].includes(id)){add('▲','ArrowUp');add('◀','ArrowLeft');add('▼','ArrowDown');add('▶','ArrowRight');add('ACTION',' ',true);}
-else if(['galaga','centipede','missilecommand','towerstack','knifehit','colorswitch','pinball','doodlehop','jetpackdash','helixdrop'].includes(id)){add('◀','ArrowLeft');add('ACTION / FIRE',' ',true);add('▶','ArrowRight');}
+else if(id==='doodlehop'){add('◀ STEER','ArrowLeft');add('▶ STEER','ArrowRight');}
+else if(['galaga','centipede','missilecommand','towerstack','knifehit','colorswitch','pinball','jetpackdash','helixdrop'].includes(id)){add('◀','ArrowLeft');add('ACTION / FIRE',' ',true);add('▶','ArrowRight');}
 else if(id==='fruitslice'){add('SLICE',' ',true);}
 else if(id==='minigolf'||id==='poolbreak'){add('AIM WITH POINTER / TOUCH',' ',true);}
 else if(id==='bubbleshooter'||id==='marblerun'){add('SHOOT / INSERT',' ',true);}
