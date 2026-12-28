@@ -1,5 +1,5 @@
 import { clamp, lerp } from "../../core/math.js";
-import { findMatchGroups, createStableBoard, hasLegalMove } from "./logic.js";
+import { findMatchGroups, createStableBoard, hasLegalMove, findHintMove } from "./logic.js";
 
 const SIZE = 8;
 const CELL = 43;
@@ -137,6 +137,7 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
   let time;
   let gameApi;
   let lastSwapType;
+  let hintCells = null;
 
   function newBoard() {
     const types = createStableBoard(SIZE, SIZE, TYPE_COLORS.length);
@@ -182,6 +183,7 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
     gameOver = false;
     time = 0;
     lastSwapType = null;
+    hintCells = null;
   }
 
   function swapTiles(a, b) {
@@ -199,6 +201,7 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
     swapAnim = { a, b, aTile, bTile, elapsed: 0, duration: 145 };
     state = "swapping";
     selected = null;
+    hintCells = null;
     beep(380, 0.04, "triangle", 0.02);
     return true;
   }
@@ -567,7 +570,8 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
           scale *= 0.88 + 0.12 * fallingProgress;
         }
         const selectedCell = selected && selected.x === x && selected.y === y;
-        drawCellGem(x, y, gem, selectedCell, dy, alpha, scale, dx);
+        const hinted = hintCells && hintCells.some(cell => cell.x === x && cell.y === y);
+        drawCellGem(x, y, gem, selectedCell || hinted, dy, alpha, scale, dx);
       }
     }
 
@@ -617,8 +621,14 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
         selected = cell;
       }
     },
-    keydown(event) {
+    key(event) {
       if (state !== "idle") return;
+      if (String(event.key).toLowerCase() === "h") {
+        hintCells = findHintMove(board);
+        if (hintCells) setMessage("TRY THIS SWAP", "#a9f4dc", 850);
+        else setMessage("NO MOVES", "#ffcb9c", 600);
+        return;
+      }
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
         const origin = selected || { x: 3, y: 3 };
         const dx = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
