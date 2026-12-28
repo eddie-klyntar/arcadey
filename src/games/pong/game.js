@@ -26,7 +26,7 @@ export function createPong({ctx,W=640,H=420,runtime,beep=()=>{},endGame=()=>{}}=
     hit(24,playerY, -1);hit(W-36,aiY,1);
     if(ball.x<-20||ball.x>W+20){
       if(ball.x<0)opponent++;else score++;
-      if(score>=7||opponent>=7){ended=true;this.score=score;endGame(score>=7?"You win!":"CPU wins!");return;}
+      if(score>=7||opponent>=7){ended=true;endGame(score>=7?"You win!":"CPU wins!");return;}
       resetBall(ball.x<0?1:-1);
     }
   }
@@ -40,5 +40,5 @@ export function createPong({ctx,W=640,H=420,runtime,beep=()=>{},endGame=()=>{}}=
     if(serve)fillText(ctx,"GET READY",W/2,H/2+50,12,"#c5d5e8");
   }
   reset();
-  return {score:0,getHud:()=>({left:"W / S OR ↑ / ↓ · FIRST TO 7",right:"<strong>You:</strong> "+score+" · <strong>CPU:</strong> "+opponent}),move(x,y){playerY=clamp(y-paddleH/2,0,H-paddleH);},update,draw,key(e){if(e.key.toLowerCase()==="p")paused=!paused;},onDestroy(){paused=true;}};
+  return {get score(){return score;},getHud:()=>({left:"W / S OR ↑ / ↓ · FIRST TO 7",right:"<strong>You:</strong> "+score+" · <strong>CPU:</strong> "+opponent}),move(x,y){playerY=clamp(y-paddleH/2,0,H-paddleH);},update,draw,key(e){const k=e.key.toLowerCase();if(k==="arrowup"||k==="w")playerY=clamp(playerY-34,0,H-paddleH);if(k==="arrowdown"||k==="s")playerY=clamp(playerY+34,0,H-paddleH);if(k==="p")paused=!paused;},onDestroy(){paused=true;}};
 }
