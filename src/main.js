@@ -47,6 +47,14 @@ import { createAsteroidDodge } from "./games/asteroiddodge/game.js";
 import { createRhythmTap } from "./games/rhythmtap/game.js";
 import { createBlockudoku } from "./games/blockudoku/game.js";
 import { createColorLines } from "./games/colorlines/game.js";
+import { createCheckers } from "./games/checkers/game.js";
+import { createSolitaire } from "./games/solitaire/game.js";
+import { createMahjongPairs } from "./games/mahjongpairs/game.js";
+import { createThrees } from "./games/threes/game.js";
+import { createLightsOut } from "./games/lightsout/game.js";
+import { createPegSolitaire } from "./games/pegsolitaire/game.js";
+import { createWaterSort } from "./games/watersort/game.js";
+import { createParkingJam } from "./games/parkingjam/game.js";
 
 const canvas = document.querySelector("#gameCanvas");
 if (!canvas) throw new Error("Arcadey could not find #gameCanvas.");
@@ -119,7 +127,15 @@ window.ArcadeyGamePacks = Object.freeze({
   asteroiddodge: environment => createAsteroidDodge(environment),
   rhythmtap: environment => createRhythmTap(environment),
   blockudoku: environment => createBlockudoku(environment),
-  colorlines: environment => createColorLines(environment)
+  colorlines: environment => createColorLines(environment),
+  checkers: environment => createCheckers(environment),
+  solitaire: environment => createSolitaire(environment),
+  mahjongpairs: environment => createMahjongPairs(environment),
+  threes: environment => createThrees(environment),
+  lightsout: environment => createLightsOut(environment),
+  pegsolitaire: environment => createPegSolitaire(environment),
+  watersort: environment => createWaterSort(environment),
+  parkingjam: environment => createParkingJam(environment)
 });
 window.Arcadey = Object.freeze({
   version: runtime.version,
