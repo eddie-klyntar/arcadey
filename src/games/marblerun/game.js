@@ -141,11 +141,17 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     beep(430, 0.035, "triangle", 0.022);
   }
 
-  function normalizeFrom(index) {
-    for (let i = Math.max(1, index + 1); i < chain.length; i += 1) {
-      const minimum = chain[i - 1].distance + MARBLE_SPACING;
-      if (chain[i].distance < minimum) chain[i].distance = minimum;
-    }
+  export function normalizeZumaChain(chain, startIndex = 0) {
+  for (let i = Math.max(1, startIndex + 1); i < chain.length; i += 1) {
+    // Keep the marbles evenly packed. After a match this closes the gap;
+    // after an insertion it pushes the trailing section forward.
+    chain[i].distance = chain[i - 1].distance + MARBLE_SPACING;
+  }
+  return chain;
+}
+
+function normalizeFrom(index) {
+    normalizeZumaChain(chain, index);
   }
 
   function insertMarble(index, color, distance) {
