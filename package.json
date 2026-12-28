@@ -1,9 +1,9 @@
 {
   "name": "arcadey",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.3.0",
   "type": "module",
-  "description": "Arcadey 2.0 modular engine, 55-game collection, and flagship game packs",
+  "description": "Arcadey 2.3.0 — Phase Three modular engine and 55-game collection",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "check": "node --check src/main.js && node --check src/app.js && for file in src/core/*.js src/games/*/*.js; do node --check \"$file\" || exit 1; done"
