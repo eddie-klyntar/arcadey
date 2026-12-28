@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 import { clamp, lerp, wrap, normalize, seededRandom } from "../src/core/math.js";
 import { GameLoop } from "../src/core/game-loop.js";
@@ -217,4 +218,32 @@ test("input manager normalises pointer coordinates and dispatches game controls"
   input.destroy();
   if (previousWindow === undefined) delete globalThis.window;
   else globalThis.window = previousWindow;
+});
+
+
+test("camera dead-zone tracking and reset are deterministic", () => {
+  const camera = new Camera2D({ width: 640, height: 420 });
+  camera.lookAt(320, 210);
+  camera.deadZoneFollow({ x: 600, y: 210 }, undefined, 1000);
+  assert.ok(camera.x > 320);
+  camera.reset();
+  assert.equal(camera.x, 320);
+  assert.equal(camera.y, 210);
+  assert.equal(camera.zoom, 1);
+});
+
+test("catalogue retains 55 unique games and 100 unique themes", async () => {
+  const source = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
+  const stylesStart = source.indexOf("const styles = [");
+  const gamesStart = source.indexOf("const games = [");
+  const gamesEnd = source.indexOf("const artTones", gamesStart);
+  assert.ok(stylesStart >= 0 && gamesStart > stylesStart && gamesEnd > gamesStart);
+  const styleBlock = source.slice(stylesStart, gamesStart);
+  const gameBlock = source.slice(gamesStart, gamesEnd);
+  const styleNames = [...styleBlock.matchAll(/\[\s*['"]([^'"]+)['"]\s*,\s*['"]#[\da-f]{3,8}/gi)].map(match => match[1]);
+  const gameIds = [...gameBlock.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map(match => match[1]);
+  assert.equal(styleNames.length, 100);
+  assert.equal(new Set(styleNames).size, 100);
+  assert.equal(gameIds.length, 55);
+  assert.equal(new Set(gameIds).size, 55);
 });
