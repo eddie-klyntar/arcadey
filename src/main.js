@@ -3,6 +3,15 @@ import * as MathUtils from "./core/math.js";
 import { createTowerStack } from "./games/tower-stack/game.js";
 import { createDoodleHop } from "./games/doodle-hop/game.js";
 import { createGemPop } from "./games/gem-pop/game.js";
+import { createSnake } from "./games/snake/game.js";
+import { createPong } from "./games/pong/game.js";
+import { createBreakout } from "./games/breakout/game.js";
+import { createFlappy } from "./games/flappy/game.js";
+import { createInvaders } from "./games/invaders/game.js";
+import { createAsteroids } from "./games/asteroids/game.js";
+import { createFrogger } from "./games/frogger/game.js";
+import { createPacmaze } from "./games/pacmaze/game.js";
+import { createGalaga } from "./games/galaga/game.js";
 
 const canvas = document.querySelector("#gameCanvas");
 if (!canvas) throw new Error("Arcadey could not find #gameCanvas.");
@@ -31,7 +40,16 @@ window.ArcadeyRuntime = runtime;
 window.ArcadeyGamePacks = Object.freeze({
   towerstack: environment => createTowerStack(environment),
   doodlehop: environment => createDoodleHop(environment),
-  match3: environment => createGemPop(environment)
+  match3: environment => createGemPop(environment),
+  snake: environment => createSnake(environment),
+  pong: environment => createPong(environment),
+  breakout: environment => createBreakout(environment),
+  flappy: environment => createFlappy(environment),
+  invaders: environment => createInvaders(environment),
+  asteroids: environment => createAsteroids(environment),
+  frogger: environment => createFrogger(environment),
+  pacmaze: environment => createPacmaze(environment),
+  galaga: environment => createGalaga(environment)
 });
 window.Arcadey = Object.freeze({
   version: runtime.version,
