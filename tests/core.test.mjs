@@ -254,7 +254,7 @@ test("catalogue retains 55 unique games and 100 unique themes", async () => {
 
 test("Tower Stack overlap slicing keeps only the shared segment", () => {
   assert.deepEqual(calculateOverlap(100, 200, 250, 200), {
-    start: 250, end: 300, size: 50, left: 150, right: 0
+    start: 250, end: 300, size: 50, left: 0, right: 150
   });
   assert.equal(calculateOverlap(0, 100, 120, 40).size, 0);
 });
