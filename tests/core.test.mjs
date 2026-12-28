@@ -59,6 +59,14 @@ import { createAsteroidDodge } from "../src/games/asteroiddodge/game.js";
 import { createRhythmTap } from "../src/games/rhythmtap/game.js";
 import { createBlockudoku } from "../src/games/blockudoku/game.js";
 import { createColorLines } from "../src/games/colorlines/game.js";
+import { createCheckers } from "../src/games/checkers/game.js";
+import { createSolitaire } from "../src/games/solitaire/game.js";
+import { createMahjongPairs } from "../src/games/mahjongpairs/game.js";
+import { createThrees } from "../src/games/threes/game.js";
+import { createLightsOut } from "../src/games/lightsout/game.js";
+import { createPegSolitaire } from "../src/games/pegsolitaire/game.js";
+import { createWaterSort } from "../src/games/watersort/game.js";
+import { createParkingJam } from "../src/games/parkingjam/game.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
@@ -502,6 +510,25 @@ test("runner, sports, rhythm and remaining puzzle modules instantiate and draw",
     for (let frame = 0; frame < 2; frame += 1) game.update(16);
     game.draw();
     game.key?.({ key: " " });
+    game.pointer?.(320, 210, 0);
+  }
+});
+
+
+test("the remaining eight puzzle modules instantiate, update and draw", () => {
+  const ctx = createMockCanvasContext();
+  const factories = [
+    createCheckers, createSolitaire, createMahjongPairs, createThrees,
+    createLightsOut, createPegSolitaire, createWaterSort, createParkingJam
+  ];
+  for (const factory of factories) {
+    const game = factory({ ctx, W: 640, H: 420, endGame() {} });
+    assert.equal(typeof game.update, "function");
+    assert.equal(typeof game.draw, "function");
+    assert.equal(typeof game.getHud, "function");
+    game.update(16);
+    game.draw();
+    game.key?.({ key: "ArrowRight" });
     game.pointer?.(320, 210, 0);
   }
 });
