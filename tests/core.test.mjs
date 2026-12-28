@@ -272,11 +272,11 @@ test("Doodle Hop platform generator keeps jumps within reachable spacing", () =>
 
 test("Gem Pop detects horizontal, vertical and intersecting match groups", () => {
   const board = [
-    [0, 1, 2, 3, 4],
+    [0, 1, 0, 3, 4],
     [5, 1, 2, 0, 4],
-    [3, 1, 2, 5, 0],
-    [2, 4, 1, 3, 5],
-    [2, 4, 1, 3, 5]
+    [3, 1, 0, 5, 0],
+    [4, 4, 4, 3, 5],
+    [2, 0, 1, 3, 5]
   ];
   const groups = findMatchGroups(board);
   assert.equal(groups.length, 2);
