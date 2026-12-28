@@ -1,5 +1,14 @@
 # Arcadey changelog
 
+## Phase 4.1 corrective gameplay hotfix — review branch; not yet released
+
+- User retesting showed the first Pong and Marble Run changes were not actually good enough. This exposed a major coverage gap: tests had checked control presence and projectile creation instead of collision response and a real projectile-to-chain hit.
+- Pong: corrected the reversed paddle bounce direction. Added swept paddle-face collision so fast balls are reflected to the correct side instead of tunnelling through.
+- Marble Run: switched projectile collision to a swept segment test against the moving chain. Insertions push the target and trailing marbles by a complete spacing; match removal closes the gap and preserves the chain spacing.
+- Added high-speed tests for both Pong paddles, a vertical miss test, Zuma projectile-path tests, insertion-spacing tests and an end-to-end shot against the moving chain.
+- Updated Pong and Marble Run game versions to `v1.1.1 · Phase 4.1`.
+- Latest CI: **41/41 tests passed**. This hotfix has not yet been manually retested in the browser or on a physical device and is not yet merged to production.
+
 ## Phase Four · 4.1 — Gameplay & Mechanics (development branch; not released)
 
 - Started the game-quality overhaul on an isolated branch based on Arcadey v2.3.0. Production `main` and GitHub Pages remain unchanged.

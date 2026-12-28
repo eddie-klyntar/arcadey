@@ -21,9 +21,13 @@ test("all 55 catalogue games have an explicit independent version and phase", as
   assert.deepEqual([...PHASE_FOUR_ONE_GAMES].sort(), ["marblerun", "pinball", "pong", "rhythmtap", "wordguess"]);
   for (const id of GAME_IDS) {
     if (PHASE_FOUR_ONE_GAMES.includes(id)) {
-      assert.equal(GAME_VERSIONS[id].version, "1.1.0", `${id} should carry its Phase 4.1 revision`);
+      assert.equal(
+        GAME_VERSIONS[id].version,
+        id === "pong" || id === "marblerun" ? "1.1.1" : "1.1.0",
+        `${id} should carry its current Phase 4.1 revision`
+      );
       assert.equal(GAME_VERSIONS[id].phase, "4.1", `${id} should be tagged Phase 4.1`);
-      assert.equal(GAME_VERSIONS[id].status, "gameplay-refined");
+      assert.ok(["gameplay-refined", "collision-and-insertion-hotfix"].includes(GAME_VERSIONS[id].status));
     } else {
       assert.equal(GAME_VERSIONS[id].version, "1.0.0", `${id} should retain its Phase Three baseline`);
       assert.equal(GAME_VERSIONS[id].phase, 3, `${id} should remain tagged Phase Three`);

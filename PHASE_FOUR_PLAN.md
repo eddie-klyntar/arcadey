@@ -82,4 +82,11 @@ A game is not complete merely because it imports, instantiates, updates and draw
   - Pinball: parked plunger ball, explicit launch, lane feed, bumper physics, working flipper controls, lives and drain state.
 - Those five games are versioned `1.1.0 · Phase 4.1`; the remaining 50 retain `1.0.0 · Phase Three` until their own gameplay revision is complete.
 - Added eight Phase 4.1 regression tests; latest branch CI passed **37/37 tests** and `npm run check`.
-- Manual browser/device playtesting is still required; automated tests do not establish the final feel or visual quality.
+- A post-merge user retest found that the first Pong/Marble Run batch was still not acceptable. The initial tests had checked paddle/input presence and projectile creation, not real bounces and real chain hits. This required a correction pass rather than calling those games fixed.
+- Corrective hotfix branch `arcadey-gameplay-hotfixes`:
+  - Pong: fixed the reversed paddle response direction (the exact cause of the ball travelling through the paddle) and added swept face-crossing collision so high-speed movement cannot tunnel through a paddle between updates.
+  - Marble Run: replaced point-only projectile collision with swept segment-vs-moving-chain collision; insertion now pushes the entire trailing chain by one full spacing, and match removal compresses the gap while preserving spacing. Added explicit hit/miss and match-count state for verification.
+  - Pong and Marble Run are patch-versioned to `v1.1.1 · Phase 4.1`; other Phase 4.1 titles remain `v1.1.0`.
+- Added regression tests for both paddle directions at high speed, vertical paddle misses, Zuma swept projectile hits, chain insertion spacing, and actual in-game shot outcomes.
+- Latest hotfix branch CI passed **41/41 tests** and `npm run check`. The hotfix remains unmerged pending manual browser/device retest.
+- Manual browser/device playtesting is still required; automated tests do not establish final feel, rendering or physical-device input quality.

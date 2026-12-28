@@ -73,27 +73,55 @@ export function resolveZumaMatch(colors, index) {
   return { remaining, removed, removedCount: removed.length };
 }
 
-export function normalizeZumaChain(chain, startIndex = 0) {
-  for (let i = Math.max(1, startIndex + 1); i < chain.length; i += 1) {
-    // Keep marbles evenly packed: insertions push the tail and matches close gaps.
-    chain[i].distance = chain[i - 1].distance + MARBLE_SPACING;
+export function normalizeZumaChain(chain, startIndex = 0, spacing = MARBLE_SPACING) {
+  if (chain.length < 2) return chain;
+  const start = clamp(startIndex, 0, chain.length - 1);
+  for (let i = start + 1; i < chain.length; i += 1) {
+    chain[i].distance = chain[i - 1].distance + spacing;
   }
   return chain;
 }
 
-function nearestTrackDistance(track, x, y) {
-  let nearest = 0;
-  let best = Infinity;
-  for (const point of track.points) {
-    const dx = point.x - x;
-    const dy = point.y - y;
-    const distance = dx * dx + dy * dy;
-    if (distance < best) {
-      best = distance;
-      nearest = point.distance;
+/**
+ * Insert a marble at a chain slot and push the complete trailing section forward.
+ * No two adjacent marbles are allowed to overlap after the insertion.
+ */
+export function insertZumaMarble(chain, index, color, id, spacing = MARBLE_SPACING) {
+  const next = chain.map(marble => ({ ...marble }));
+  const insertIndex = clamp(index, 0, next.length);
+  const distance = insertIndex < next.length
+    ? next[insertIndex].distance
+    : next.length ? next[next.length - 1].distance + spacing : 0;
+  next.splice(insertIndex, 0, { distance, color, id });
+  normalizeZumaChain(next, Math.max(0, insertIndex - 1), spacing);
+  return { chain: next, index: insertIndex };
+}
+
+function distanceSquaredToSegment(point, start, end) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const lengthSquared = dx * dx + dy * dy;
+  const amount = lengthSquared
+    ? clamp(((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared, 0, 1)
+    : 0;
+  const nearestX = start.x + dx * amount;
+  const nearestY = start.y + dy * amount;
+  return (point.x - nearestX) ** 2 + (point.y - nearestY) ** 2;
+}
+
+/** Return the nearest chain index crossed by a projectile during this update. */
+export function findZumaProjectileHit(track, chain, from, to, hitRadius = MARBLE_RADIUS + 11 + 5) {
+  let bestIndex = -1;
+  let bestDistanceSquared = hitRadius * hitRadius;
+  for (let index = 0; index < chain.length; index += 1) {
+    const marblePoint = pointOnZumaTrack(track, chain[index].distance);
+    const distanceSquared = distanceSquaredToSegment(marblePoint, from, to);
+    if (distanceSquared <= bestDistanceSquared) {
+      bestDistanceSquared = distanceSquared;
+      bestIndex = index;
     }
   }
-  return { distance: nearest, distanceSquared: best };
+  return bestIndex < 0 ? null : { index: bestIndex, distanceSquared: bestDistanceSquared };
 }
 
 function randomColor() {
@@ -104,7 +132,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
   const particles = runtime && runtime.particles;
   const track = buildZumaTrack(W, H);
   const launcher = { x: W / 2, y: H - 38 };
-  let chain, shot, score, ended, current, next, aim, shots, chainSpeed, combo;
+  let chain, shot, score, ended, current, next, aim, shots, chainSpeed, combo, lastShotResult, lastMatchCount;
 
   function reset() {
     chain = Array.from({ length: 15 }, (_, index) => ({
@@ -121,6 +149,8 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     shots = 0;
     chainSpeed = 34;
     combo = 0;
+    lastShotResult = null;
+    lastMatchCount = 0;
   }
 
   function setAim(x, y) {
@@ -149,36 +179,31 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     beep(430, 0.035, "triangle", 0.022);
   }
 
-  function normalizeFrom(index) {
-    normalizeZumaChain(chain, index);
-  }
+  function insertMarble(index, color) {
+    const inserted = insertZumaMarble(chain, index, color, 100000 + shots);
+    chain = inserted.chain;
 
-  function insertMarble(index, color, distance) {
-    const insertIndex = clamp(index, 0, chain.length);
-    chain.splice(insertIndex, 0, {
-      distance: Math.max(0, distance),
-      color,
-      id: 100000 + shots
-    });
-    normalizeFrom(insertIndex);
-
-    let cursor = insertIndex;
+    let cursor = inserted.index;
     let removedTotal = 0;
     while (cursor >= 0 && cursor < chain.length) {
-      const colors = chain.map(marble => marble.color);
-      const match = findZumaMatch(colors, cursor);
+      const match = findZumaMatch(chain.map(marble => marble.color), cursor);
       if (match.count < 3) break;
-      const removed = chain.splice(match.start, match.count);
-      removedTotal += removed.length;
-      cursor = Math.min(match.start, chain.length - 1);
+
+      chain.splice(match.start, match.count);
+      removedTotal += match.count;
       if (!chain.length) break;
+
+      // Collapse the space left by the cleared group, then inspect the newly
+      // connected boundary for a second match.
+      normalizeZumaChain(chain, Math.max(0, match.start - 1));
+      cursor = Math.min(match.start, chain.length - 1);
       if (cursor > 0 && chain[cursor - 1].color === chain[cursor].color) cursor -= 1;
     }
 
+    lastMatchCount = removedTotal;
     if (removedTotal) {
-      score += removedTotal * 25 * Math.max(1, combo);
       combo += 1;
-      normalizeFrom(Math.max(0, insertIndex - 1));
+      score += removedTotal * 25 * combo;
       particles && particles.burst(aim.x, aim.y, ["#fff3a6", "#ffffff", COLORS[color]], 12 + removedTotal * 2, {
         speed: 95, lifeMin: 130, lifeMax: 320, gravity: 40
       });
@@ -193,32 +218,17 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     }
   }
 
-  function collideShot() {
+  function collideShot(previousPosition) {
     if (!shot) return false;
-    let bestIndex = -1;
-    let bestDistance = (MARBLE_RADIUS * 2 + 5) ** 2;
-    for (let i = 0; i < chain.length; i += 1) {
-      const point = pointOnZumaTrack(track, chain[i].distance);
-      const dx = point.x - shot.x;
-      const dy = point.y - shot.y;
-      const distance = dx * dx + dy * dy;
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        bestIndex = i;
-      }
-    }
-    if (bestIndex < 0) return false;
+    const hit = findZumaProjectileHit(track, chain, previousPosition, shot);
+    if (!hit) return false;
 
-    const target = chain[bestIndex];
-    const point = pointOnZumaTrack(track, target.distance);
-    const before = chain[bestIndex - 1];
-    const insertIndex = before && Math.hypot(point.x - shot.x, point.y - shot.y) > MARBLE_RADIUS
-      ? bestIndex + 1
-      : bestIndex;
-    const insertDistance = insertIndex > bestIndex ? target.distance + MARBLE_SPACING / 2 : target.distance - MARBLE_SPACING / 2;
     const color = shot.color;
     shot = null;
-    insertMarble(insertIndex, color, insertDistance);
+    lastShotResult = "hit";
+    // The hit marble marks the insertion slot. The chain behind it is displaced
+    // forward by a full marble spacing before match resolution.
+    insertMarble(hit.index, color);
     return true;
   }
 
@@ -234,11 +244,13 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     }
 
     if (shot) {
+      const previousShotPosition = { x: shot.x, y: shot.y };
       shot.x += shot.vx * seconds;
       shot.y += shot.vy * seconds;
-      if (collideShot()) return;
+      if (collideShot(previousShotPosition)) return;
       if (shot.x < -MARBLE_RADIUS || shot.x > W + MARBLE_RADIUS || shot.y < -MARBLE_RADIUS || shot.y > H + MARBLE_RADIUS) {
         shot = null;
+        lastShotResult = "miss";
       }
     }
   }
@@ -344,7 +356,10 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     getState: () => ({
       chain: chain.map(marble => ({ ...marble })),
       shot: shot && { ...shot },
-      score, ended, shots, combo, trackLength: track.length
+      score, ended, shots, combo, lastShotResult, lastMatchCount, trackLength: track.length,
+      minimumSpacing: chain.length > 1
+        ? Math.min(...chain.slice(1).map((marble, index) => marble.distance - chain[index].distance))
+        : null
     }),
     pointer(x, y) { setAim(x, y); shoot(); },
     move(x, y) { setAim(x, y); },
