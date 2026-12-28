@@ -73,6 +73,14 @@ export function resolveZumaMatch(colors, index) {
   return { remaining, removed, removedCount: removed.length };
 }
 
+export function normalizeZumaChain(chain, startIndex = 0) {
+  for (let i = Math.max(1, startIndex + 1); i < chain.length; i += 1) {
+    // Keep marbles evenly packed: insertions push the tail and matches close gaps.
+    chain[i].distance = chain[i - 1].distance + MARBLE_SPACING;
+  }
+  return chain;
+}
+
 function nearestTrackDistance(track, x, y) {
   let nearest = 0;
   let best = Infinity;
@@ -141,16 +149,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     beep(430, 0.035, "triangle", 0.022);
   }
 
-  export function normalizeZumaChain(chain, startIndex = 0) {
-  for (let i = Math.max(1, startIndex + 1); i < chain.length; i += 1) {
-    // Keep the marbles evenly packed. After a match this closes the gap;
-    // after an insertion it pushes the trailing section forward.
-    chain[i].distance = chain[i - 1].distance + MARBLE_SPACING;
-  }
-  return chain;
-}
-
-function normalizeFrom(index) {
+  function normalizeFrom(index) {
     normalizeZumaChain(chain, index);
   }
 
