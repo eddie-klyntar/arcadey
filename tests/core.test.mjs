@@ -539,17 +539,18 @@ test("all 55 game modules are imported, registered and included in offline cache
   const folders = gameDirs.filter(entry => entry.isDirectory() && entry.name !== "shared").map(entry => entry.name);
   const main = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
   const serviceWorker = await readFile(new URL("../service-worker.js", import.meta.url), "utf8");
-  const imports = [...main.matchAll(/from "\\.\\/games\\/([^/]+)\\/game\\.js"/g)].map(match => match[1]);
+  const importLines = main.split("\n").filter(line => line.startsWith("import ") && line.includes('from "./games/'));
+
   const registryStart = main.indexOf("window.ArcadeyGamePacks");
   const registryEnd = main.indexOf("window.Arcadey =", registryStart);
   const registry = main.slice(registryStart, registryEnd);
-  const registrations = [...registry.matchAll(/:\\s*environment => create[A-Za-z0-9_]+\\(environment\\)/g)];
+  const registrationLines = registry.split("\n").filter(line => line.includes(": environment => create"));
   assert.equal(folders.length, 55);
-  assert.equal(imports.length, 55);
-  assert.equal(new Set(imports).size, 55);
-  assert.equal(registrations.length, 55);
+  assert.equal(importLines.length, 55);
+  assert.equal(new Set(importLines).size, 55);
+  assert.equal(registrationLines.length, 55);
   for (const folder of folders) {
-    assert.ok(imports.includes(folder), "Missing main.js import for " + folder);
+    assert.ok(importLines.some(line => line.includes('./games/${folder}/game.js')), "Missing main.js import for " + folder);
     assert.ok(serviceWorker.includes("./src/games/" + folder + "/game.js"), "Missing offline cache entry for " + folder);
   }
 });
