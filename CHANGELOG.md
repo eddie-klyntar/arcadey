@@ -1,5 +1,16 @@
 # Arcadey changelog
 
+## Phase Four · 4.1 — Gameplay & Mechanics (development branch; not released)
+
+- Started the game-quality overhaul on an isolated branch based on Arcadey v2.3.0. Production `main` and GitHub Pages remain unchanged.
+- Pong: made both paddles larger and visibly rendered; added direct pointer steering alongside keyboard controls.
+- Marble Run: replaced the linear marble row with a curved Zuma-style track, moving chain, aimed shots, collision-based insertion, group clears and chain reactions.
+- Word Guess: introduced a five-letter accepted-word dictionary, rejection of non-letters/invalid words, and duplicate-aware green/yellow/grey feedback.
+- Rhythm Tap: replaced random note spawning with a deterministic 112 BPM chart, timing windows, grade feedback, combo scoring and beat pulse.
+- Pinball: changed the ball to a parked/plunger start, added an explicit launch, flipper contact/activation, bumper scoring, lives and drain behaviour.
+- Versioned the five mechanics-revised games as `v1.1.0 · Phase 4.1`; unchanged games retain their Phase Three `v1.0.0` baseline.
+- Added dedicated Phase 4.1 regression coverage. The latest branch CI run completed with 37/37 tests; browser and physical-device playtesting remains outstanding.
+
 ## v2.3.0 — Phase Three: Complete 55-game migration and version labels
 
 - Published the app release identifier as `v2.3.0` / **Phase Three** in both HTML entry points and the running game UI.

@@ -1,15 +1,15 @@
 /**
  * Arcadey release metadata.
- * Keep the app release and per-game baseline versions in one place.
- * Game v1.0.0 identifies the first independent module baseline; it does not
- * imply the Phase Four art/animation overhaul is complete.
+ * App releases and individual game releases are versioned independently.
+ * v1.0.0 is the Phase Three functional baseline; a game's v1.1.0 denotes
+ * a Phase 4.1 gameplay/mechanics revision, not its final art overhaul.
  */
 export const ARCADEY_RELEASE = Object.freeze({
   name: "Arcadey",
   version: "2.3.0",
   phase: 3,
   phaseLabel: "Phase Three",
-  status: "Functional gameplay baseline"
+  status: "Phase Three production baseline"
 });
 
 export const GAME_IDS = Object.freeze([
@@ -70,11 +70,29 @@ export const GAME_IDS = Object.freeze([
   "rhythmtap"
 ]);
 
+export const PHASE_FOUR_ONE_GAMES = Object.freeze([
+  "pong",
+  "marblerun",
+  "pinball",
+  "wordguess",
+  "rhythmtap"
+]);
+
+const phaseFourOne = new Set(PHASE_FOUR_ONE_GAMES);
+
 export const GAME_VERSIONS = Object.freeze(Object.fromEntries(
-  GAME_IDS.map(id => [id, Object.freeze({
-    version: "1.0.0",
-    phase: ARCADEY_RELEASE.phase,
-    phaseLabel: ARCADEY_RELEASE.phaseLabel,
-    status: "functional-baseline"
-  })])
+  GAME_IDS.map(id => [id, Object.freeze(phaseFourOne.has(id)
+    ? {
+        version: "1.1.0",
+        phase: "4.1",
+        phaseLabel: "Phase Four · Gameplay & Mechanics",
+        status: "gameplay-refined"
+      }
+    : {
+        version: "1.0.0",
+        phase: 3,
+        phaseLabel: "Phase Three",
+        status: "functional-baseline"
+      }
+  )])
 ));
