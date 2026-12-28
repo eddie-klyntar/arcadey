@@ -1,6 +1,8 @@
 export class SaveManager {
-  constructor(storage = globalThis.localStorage) {
-    this.storage = storage || null;
+  constructor(storage) {
+    try { this.storage = storage === undefined ? globalThis.localStorage : storage; }
+    catch (_) { this.storage = null; }
+    this.storage = this.storage || null;
     this.memory = new Map();
     this.lastError = null;
   }
