@@ -80,13 +80,18 @@ export const PHASE_FOUR_ONE_GAMES = Object.freeze([
 
 const phaseFourOne = new Set(PHASE_FOUR_ONE_GAMES);
 
+const GAME_VERSION_OVERRIDES = Object.freeze({
+  pong: "1.1.1",
+  marblerun: "1.1.1"
+});
+
 export const GAME_VERSIONS = Object.freeze(Object.fromEntries(
   GAME_IDS.map(id => [id, Object.freeze(phaseFourOne.has(id)
     ? {
-        version: "1.1.0",
+        version: GAME_VERSION_OVERRIDES[id] || "1.1.0",
         phase: "4.1",
         phaseLabel: "Phase Four · Gameplay & Mechanics",
-        status: "gameplay-refined"
+        status: GAME_VERSION_OVERRIDES[id] ? "collision-and-insertion-hotfix" : "gameplay-refined"
       }
     : {
         version: "1.0.0",
