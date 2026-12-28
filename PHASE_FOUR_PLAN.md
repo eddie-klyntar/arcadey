@@ -74,4 +74,12 @@ A game is not complete merely because it imports, instantiates, updates and draw
 
 - Created isolated branch from production commit `4b64ef764ab93e16a953ef1f36d73970f5ff2a2f`.
 - Confirmed source-level issues in Marble Run (linear chain insertion in place of a path-based Zuma chain), Rhythm Tap (random note spawning without a beat chart), Pinball (ball is already moving before launch), and Word Guess (no accepted-word validation or Wordle feedback).
-- First implementation batch is underway: repair those mechanics, improve Pong's visible/operable paddles, and add game-specific regression tests.
+- First Phase 4.1 implementation batch completed on the development branch:
+  - Pong: larger, high-contrast paddles, clearer player/CPU presentation, keyboard and pointer control.
+  - Marble Run: curved path, distance-based marble chain, aimed projectile collisions, insertion, 3+ matching, chain reactions, exit condition and clear condition.
+  - Word Guess: five-letter solutions, accepted-word validation, duplicate-aware Wordle feedback and non-letter rejection.
+  - Rhythm Tap: deterministic 112 BPM 4/4 beat chart, timing windows, Perfect/Great/Good/Miss feedback, combo scoring and metronome pulse.
+  - Pinball: parked plunger ball, explicit launch, lane feed, bumper physics, working flipper controls, lives and drain state.
+- Those five games are versioned `1.1.0 · Phase 4.1`; the remaining 50 retain `1.0.0 · Phase Three` until their own gameplay revision is complete.
+- Added eight Phase 4.1 regression tests; latest branch CI passed **36/36 tests** and `npm run check`.
+- Manual browser/device playtesting is still required; automated tests do not establish the final feel or visual quality.
