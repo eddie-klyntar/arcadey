@@ -1,7 +1,10 @@
 # Arcadey changelog
 
-## Arcadey 2.0 — Phase Three: Complete game-module migration (development branch)
+## v2.3.0 — Phase Three: Complete 55-game migration and version labels
 
+- Published the app release identifier as `v2.3.0` / **Phase Three** in both HTML entry points and the running game UI.
+- Added per-game `v1.0.0` / Phase Three metadata for all 55 catalogue IDs, visible on game cards and inside the game modal.
+- Added automated release-registry completeness tests and bumped the offline app-shell cache to `arcadey-shell-v11`.
 - Added independent game modules for all 55 existing catalogue IDs.
 - Split the collection into individual title folders under \`src/games/\`, with shared canvas utilities under \`src/games/shared/\`.
 - Retained the three Phase Two flagship rebuilds (Tower Stack, Doodle Hop, Gem Pop).
