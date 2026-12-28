@@ -390,3 +390,28 @@ select[hidden],[hidden]{display:none!important}
   #themeBackdrop .theme-card-index{font-size:8px}
   #themeBackdrop .theme-fav-btn{width:24px;height:24px;right:5px;top:5px}
 }
+
+
+/* Release and per-game build labels — compact, high-contrast solid surfaces. */
+.brand-release,.site-release{
+  display:inline-flex;align-items:center;width:max-content;margin-top:5px;padding:3px 7px;
+  border:1px solid var(--line);border-radius:7px;background:var(--surface2);
+  color:var(--accent2);font-size:8px;font-weight:850;letter-spacing:1.05px;line-height:1.2;
+}
+.site-release{margin:0 0 0 7px;vertical-align:middle}
+.game-card-build{display:flex;align-items:center;gap:8px;margin-top:9px;position:relative;z-index:1}
+.game-card-build span:first-child{
+  padding:3px 6px;border:1px solid var(--line);border-radius:6px;
+  background:var(--surface2);color:var(--accent2);font-size:8px;font-weight:850;letter-spacing:.7px;
+}
+.game-card-build span:last-child{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:1px}
+.game-release-badge{
+  display:inline-flex;align-items:center;margin-top:5px;padding:4px 7px;
+  border:1px solid var(--line);border-radius:7px;background:var(--surface2);
+  color:var(--accent2);font-size:8px;font-weight:850;letter-spacing:.8px;line-height:1.2;
+}
+@media(max-width:640px){
+  .brand-release{font-size:7px;letter-spacing:.7px}
+  .site-release{margin:5px 0 0}
+  .game-card-build{gap:6px}
+}
