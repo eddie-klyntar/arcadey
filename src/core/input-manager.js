@@ -65,12 +65,13 @@ export class InputManager {
   }
 
   handleKeyDown(event) {
-    if (!this.gameCanReceiveInput()) return;
-    this.keys.add(this.keyName(event.key));
+    if (this.destroyed) return;
     if (event.key === "Escape") {
       this.onEscape(event);
       return;
     }
+    if (!this.gameCanReceiveInput()) return;
+    this.keys.add(this.keyName(event.key));
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) {
       event.preventDefault();
     }
