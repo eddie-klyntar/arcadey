@@ -167,8 +167,12 @@ test("Marble Run projectile reaches a moving chain marble and records an actual 
     game.update(1000 / 60);
   }
   assert.equal(game.getState().lastShotResult, "hit", "a shot aimed at the chain must collide before leaving the playfield");
-  assert.ok(game.getState().chain.length >= 15, "a non-matching hit inserts a marble instead of deleting the chain");
   const after = game.getState();
+  assert.ok(
+    after.chain.length === 16 || after.lastMatchCount >= 3,
+    "the hit must either insert one marble or clear a valid matching group"
+  );
+  assert.equal(after.chain.length, 16 - after.lastMatchCount);
   assert.ok(after.minimumSpacing === null || after.minimumSpacing >= 24.99, `minimum spacing ${after.minimumSpacing}; distances: ${after.chain.map(marble => marble.distance).join(",")}`);
 });
 
