@@ -17,6 +17,20 @@ export class Camera2D {
     this.shakeY = 0;
   }
 
+  reset({ x = this.width / 2, y = this.height / 2, zoom = 1 } = {}) {
+    this.x = x;
+    this.y = y;
+    this.zoom = clamp(Number(zoom) || 1, 0.2, 4);
+    this.target = null;
+    this.bounds = null;
+    this.shakeTime = 0;
+    this.shakeDuration = 0;
+    this.shakeStrength = 0;
+    this.shakeX = 0;
+    this.shakeY = 0;
+    return this;
+  }
+
   lookAt(x, y) {
     this.x = x;
     this.y = y;
