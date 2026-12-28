@@ -132,7 +132,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
   const particles = runtime && runtime.particles;
   const track = buildZumaTrack(W, H);
   const launcher = { x: W / 2, y: H - 38 };
-  let chain, shot, score, ended, current, next, aim, shots, chainSpeed, combo, lastShotResult;
+  let chain, shot, score, ended, current, next, aim, shots, chainSpeed, combo, lastShotResult, lastMatchCount;
 
   function reset() {
     chain = Array.from({ length: 15 }, (_, index) => ({
@@ -150,6 +150,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     chainSpeed = 34;
     combo = 0;
     lastShotResult = null;
+    lastMatchCount = 0;
   }
 
   function setAim(x, y) {
@@ -199,6 +200,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
       if (cursor > 0 && chain[cursor - 1].color === chain[cursor].color) cursor -= 1;
     }
 
+    lastMatchCount = removedTotal;
     if (removedTotal) {
       combo += 1;
       score += removedTotal * 25 * combo;
@@ -354,7 +356,7 @@ export function createMarbleRun({ ctx, W = 640, H = 420, runtime, beep = () => {
     getState: () => ({
       chain: chain.map(marble => ({ ...marble })),
       shot: shot && { ...shot },
-      score, ended, shots, combo, lastShotResult, trackLength: track.length,
+      score, ended, shots, combo, lastShotResult, lastMatchCount, trackLength: track.length,
       minimumSpacing: chain.length > 1
         ? Math.min(...chain.slice(1).map((marble, index) => marble.distance - chain[index].distance))
         : null
