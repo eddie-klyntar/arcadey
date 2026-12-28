@@ -1,10 +1,11 @@
-const CACHE_NAME = 'arcadey-shell-v10';
+const CACHE_NAME = 'arcadey-shell-v11';
 const APP_SHELL = [
   './',
   './index.html',
   './arcadey_gpt.html',
   './styles.css',
   './src/main.js',
+  './src/release.js',
   './src/app.js',
   './src/core/index.js',
   './src/core/math.js',
