@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11111b">
+<meta name="description" content="Arcadey — 55 playable arcade games, 100 visual themes, responsive touch controls, and an installable offline-ready web app.">
+<title>Arcadey — 55 Premium Arcade Games</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/arcadey-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/arcadey-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arcadey">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">✦</div><div><h1>ARCADEY</h1><p>Big arcade energy. One browser tab.</p></div></div>
+    <div class="top-actions">
+      <select class="style-select" id="styleSelect" aria-label="Choose visual style" hidden></select>
+      <button class="theme-open" id="themeOpen" aria-label="Open Theme Studio"><span class="theme-swatch" id="themeSwatch"><i></i><i></i><i></i><i></i></span><span class="theme-open-label">THEME STUDIO</span><span class="theme-open-current" id="currentThemeLabel">Midnight Neon</span></button>
+      <button class="icon-btn" id="randomStyle" title="Random style" aria-label="Random style">✧</button>
+      <button class="icon-btn" id="prefsOpen" title="Customize toolbar and layout" aria-label="Customize toolbar and layout">⚙</button>
+      <button class="icon-btn" id="soundToggle" title="Toggle sound" aria-label="Toggle sound">♫</button>
+      <button class="icon-btn" id="installApp" title="Install Arcadey" aria-label="Install Arcadey" hidden>↓</button>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="hero-copy"><span class="eyebrow">The all-in-one browser arcade</span><h2>55 games.<br><span>100 ways to play.</span></h2><p>From pixel-perfect arcade throwbacks to modern mobile-style challenges, Arcadey packs a whole cabinet into one tiny website. Pick a game, chase a high score, and switch the look whenever the mood hits.</p></div>
+    <div class="hero-stats"><div class="stat"><strong>55</strong><span>Playable games</span></div><div class="stat"><strong>100</strong><span>Themes & styles</span></div><div class="stat"><strong id="playedCount">0</strong><span>Games launched</span></div><div class="stat"><strong id="bestCount">0</strong><span>Personal records</span></div></div>
+  </section>
+  <section>
+    <div class="toolbar"><div class="section-heading"><h3>Choose your game</h3><p>All games are playable right here in your browser.</p></div><div class="toolbar-right"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Find a game…" autocomplete="off"></label></div></div>
+    <nav class="filters" id="filters" aria-label="Filter games"></nav>
+    <div class="game-grid" id="gameGrid"></div>
+  </section>
+  <footer class="footer"><span><b>ARCADEY</b> · 55 games, 100 visual styles. A whole arcade cabinet.</span><span>Progress and preferences stay on this device.</span></footer>
+</div>
+
+<div class="theme-backdrop" id="themeBackdrop" role="dialog" aria-modal="true" aria-labelledby="themePanelTitle">
+  <section class="theme-panel">
+    <header class="theme-head"><div><h2 id="themePanelTitle">Theme Studio</h2><p>Make the cabinet feel like yours. 100 curated palettes, one tap to apply.</p></div><div class="theme-head-actions"><button id="themePrev" title="Previous theme">←</button><button id="themeNext" title="Next theme">→</button><button id="themeClose" aria-label="Close Theme Studio">✕</button></div></header>
+    <div class="theme-layout"><aside class="theme-sidebar" id="themeGroups" aria-label="Theme categories"></aside><main class="theme-content">
+      <div class="theme-preview" id="themePreview"><div class="theme-preview-copy"><small>ACTIVE COLOUR SYSTEM</small><strong id="themeCurrentName">Midnight Neon</strong><p>Solid surfaces · Clear contrast · Accent colours follow your pick.</p></div><div class="theme-preview-swatches" id="themePreviewSwatches"></div></div>
+      <div class="theme-tools"><input id="themeSearch" class="theme-search" type="search" placeholder="Search 100 themes…" autocomplete="off"><span class="theme-result-count" id="themeResultCount">100 looks</span></div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </main></div>
+  </section>
+</div>
+<div class="prefs-backdrop" id="prefsBackdrop" role="dialog" aria-modal="true" aria-labelledby="prefsTitle">
+  <section class="prefs-panel"><header class="prefs-head"><div><h2 id="prefsTitle">Arcadey settings</h2><p>Choose your toolbar, browsing density and motion preferences.</p></div><button class="prefs-close" id="prefsClose" aria-label="Close settings">✕</button></header>
+    <div class="prefs-content">
+      <section class="prefs-section"><h3>Toolbar layout</h3><div class="prefs-options"><button class="prefs-option" data-toolbar="full"><strong>Full toolbar</strong><small>Theme name, shuffle, sound and settings.</small></button><button class="prefs-option" data-toolbar="compact"><strong>Compact</strong><small>Keep the key actions, save space.</small></button><button class="prefs-option" data-toolbar="minimal"><strong>Minimal</strong><small>Only the essentials stay visible.</small></button></div></section>
+      <section class="prefs-section"><h3>Game library density</h3><div class="prefs-options"><button class="prefs-option" data-density="compact"><strong>Compact</strong><small>More games on screen.</small></button><button class="prefs-option" data-density="comfortable"><strong>Comfortable</strong><small>Balanced cards and artwork.</small></button><button class="prefs-option" data-density="large"><strong>Large cards</strong><small>More room for game artwork.</small></button></div></section>
+      <section class="prefs-section"><h3>Accessibility</h3><label class="prefs-toggle"><span><strong>Show personal bests</strong><br><small>Display saved records on game cards.</small></span><input id="prefBest" type="checkbox" checked></label><label class="prefs-toggle"><span><strong>Reduce interface motion</strong><br><small>Reduce decorative animations and transitions.</small></span><input id="prefMotion" type="checkbox"></label></section>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalGameTitle">
+  <div class="game-modal">
+    <div class="modal-head"><div class="modal-title"><div class="game-icon" id="modalIcon">🎮</div><div><h3 id="modalGameTitle">Game</h3><p id="modalGameSub">Classic arcade game</p></div></div><div class="modal-actions"><button id="pauseBtn">Ⅱ Pause</button><button id="restartBtn">↻ Restart</button><button id="fullscreenBtn" aria-label="Fullscreen">⛶</button><button id="closeBtn" aria-label="Close game">✕</button></div></div>
+    <div class="stage-wrap"><div class="stage" id="stage"><canvas id="gameCanvas" width="640" height="420" aria-label="Game area"></canvas><div class="pause-cover" id="pauseCover"><div class="pause-card"><h3>Paused</h3><p>Take a breather. Your run is safely paused.</p><button id="resumeGame">Resume game</button></div></div><div class="stage-cover" id="stageCover"><div class="cover-card"><h3 id="coverTitle">Game over</h3><p id="coverMessage">Your run has ended.</p><button class="primary-btn" id="coverRestart">Play again</button></div></div></div>
+      <div class="hud"><span id="hudLeft">Ready</span><span id="hudRight"><strong>Score:</strong> 0</span></div>
+    </div>
+    <p class="game-instructions" id="instructions">Use the controls to play.</p>
+    <div class="control-row" id="controlRow"></div>
+  </div>
+</div>
+<script src="./src/app.js" defer></script>
+</body>
+</html>

@@ -1,18 +1,28 @@
 {
   "id": "./index.html",
-  "name": "Arcadey — Arcade Game Collection",
+  "name": "Arcadey \u2014 Arcade Game Collection",
   "short_name": "Arcadey",
-  "description": "55 playable arcade games and 100 visual themes.",
-  "start_url": "./index.html",
+  "description": "55 playable arcade games with 100 visual themes, responsive touch controls, personal bests and offline support.",
+  "start_url": "./index.html?source=installed",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#11111b",
   "theme_color": "#11111b",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
     {
       "src": "./assets/arcadey-icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
