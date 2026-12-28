@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { ARCADEY_RELEASE, GAME_IDS, GAME_VERSIONS } from "../src/release.js";
+import { ARCADEY_RELEASE, GAME_IDS, GAME_VERSIONS, PHASE_FOUR_ONE_GAMES } from "../src/release.js";
 
-test("Arcadey publishes the Phase Three 2.3.0 release identifier", () => {
+test("Arcadey production baseline remains v2.3.0 while Phase Four is in development", () => {
   assert.equal(ARCADEY_RELEASE.version, "2.3.0");
   assert.equal(ARCADEY_RELEASE.phase, 3);
   assert.equal(ARCADEY_RELEASE.phaseLabel, "Phase Three");
@@ -13,14 +13,21 @@ test("all 55 catalogue games have an explicit independent version and phase", as
   const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
   const start = app.indexOf("const games = [");
   const end = app.indexOf("const categories", start);
-  const catalogueIds = [...app.slice(start, end).matchAll(/\{id:'([^']+)'/g)].map(match => match[1]);
+  const catalogueIds = [...app.slice(start, end).matchAll(/\\{id:'([^']+)'/g)].map(match => match[1]);
   assert.equal(GAME_IDS.length, 55);
   assert.equal(new Set(GAME_IDS).size, 55);
   assert.deepEqual([...GAME_IDS].sort(), [...catalogueIds].sort());
   assert.equal(Object.keys(GAME_VERSIONS).length, 55);
+  assert.deepEqual([...PHASE_FOUR_ONE_GAMES].sort(), ["marblerun", "pinball", "pong", "rhythmtap", "wordguess"]);
   for (const id of GAME_IDS) {
-    assert.equal(GAME_VERSIONS[id].version, "1.0.0", `${id} should have a game version`);
-    assert.equal(GAME_VERSIONS[id].phase, 3, `${id} should be tagged Phase Three`);
+    if (PHASE_FOUR_ONE_GAMES.includes(id)) {
+      assert.equal(GAME_VERSIONS[id].version, "1.1.0", `${id} should carry its Phase 4.1 revision`);
+      assert.equal(GAME_VERSIONS[id].phase, "4.1", `${id} should be tagged Phase 4.1`);
+      assert.equal(GAME_VERSIONS[id].status, "gameplay-refined");
+    } else {
+      assert.equal(GAME_VERSIONS[id].version, "1.0.0", `${id} should retain its Phase Three baseline`);
+      assert.equal(GAME_VERSIONS[id].phase, 3, `${id} should remain tagged Phase Three`);
+    }
   }
 });
 
