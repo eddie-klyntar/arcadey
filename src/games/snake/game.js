@@ -43,5 +43,5 @@ export function createSnake({ctx,W=640,H=420,runtime,beep=()=>{},endGame=()=>{}}
     if(paused)fillText(ctx,"PAUSED",W/2,H/2,30,"#fff");
   }
   reset();
-  return {score:0,getHud:()=>({left:"ARROWS / WASD · AVOID YOUR TAIL",right:"<strong>Score:</strong> "+score}),key(e){const k=e.key.toLowerCase();if(k==="arrowup"||k==="w")turn(0,-1);if(k==="arrowdown"||k==="s")turn(0,1);if(k==="arrowleft"||k==="a")turn(-1,0);if(k==="arrowright"||k==="d")turn(1,0);if(k==="p")paused=!paused;},update,draw,onDestroy(){paused=true;}};
+  return {get score(){return score;},getHud:()=>({left:"ARROWS / WASD · AVOID YOUR TAIL",right:"<strong>Score:</strong> "+score}),key(e){const k=e.key.toLowerCase();if(k==="arrowup"||k==="w")turn(0,-1);if(k==="arrowdown"||k==="s")turn(0,1);if(k==="arrowleft"||k==="a")turn(-1,0);if(k==="arrowright"||k==="d")turn(1,0);if(k==="p")paused=!paused;},update,draw,onDestroy(){paused=true;}};
 }
