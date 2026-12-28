@@ -550,7 +550,7 @@ test("all 55 game modules are imported, registered and included in offline cache
   assert.equal(new Set(importLines).size, 55);
   assert.equal(registrationLines.length, 55);
   for (const folder of folders) {
-    assert.ok(importLines.some(line => line.includes('./games/${folder}/game.js')), "Missing main.js import for " + folder);
+    assert.ok(importLines.some(line => line.includes("./games/" + folder + "/game.js")), "Missing main.js import for " + folder);
     assert.ok(serviceWorker.includes("./src/games/" + folder + "/game.js"), "Missing offline cache entry for " + folder);
   }
 });
