@@ -7,6 +7,7 @@
 - Marble Run: switched projectile collision to a swept segment test against the moving chain. Insertions push the target and trailing marbles by a complete spacing; match removal closes the gap and preserves the chain spacing.
 - Added high-speed tests for both Pong paddles, a vertical miss test, Zuma projectile-path tests, insertion-spacing tests and an end-to-end shot against the moving chain.
 - Updated Pong and Marble Run game versions to `v1.1.1 · Phase 4.1`.
+- Bumped the PWA app-shell cache to `arcadey-shell-v12` so installed clients refresh the corrected game modules.
 - Latest CI: **41/41 tests passed**. This hotfix has not yet been manually retested in the browser or on a physical device and is not yet merged to production.
 
 ## Phase Four · 4.1 — Gameplay & Mechanics (development branch; not released)
