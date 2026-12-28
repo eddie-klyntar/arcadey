@@ -63,7 +63,7 @@ export class AudioManager {
     if (Number.isFinite(options.slideTo)) {
       oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, options.slideTo), now + seconds);
     }
-    const peak = Math.max(0.0001, Math.min(1, (Number(volume) || 0.035) * this.masterVolume));
+    const peak = Math.max(0.0001, Math.min(1, (Number(volume) || 0.035)));
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.exponentialRampToValueAtTime(peak, now + Math.min(0.012, seconds * 0.25));
     gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
@@ -93,7 +93,7 @@ export class AudioManager {
     const source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;
-    gain.gain.value = Math.max(0.0001, Math.min(1, volume * this.masterVolume));
+    gain.gain.value = Math.max(0.0001, Math.min(1, volume));
     source.connect(gain);
     gain.connect(this.master);
     source.start();
