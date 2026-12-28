@@ -1,5 +1,8 @@
 import { createArcadeyEngine } from "./core/game-engine.js";
 import * as MathUtils from "./core/math.js";
+import { createTowerStack } from "./games/tower-stack/game.js";
+import { createDoodleHop } from "./games/doodle-hop/game.js";
+import { createGemPop } from "./games/gem-pop/game.js";
 
 const canvas = document.querySelector("#gameCanvas");
 if (!canvas) throw new Error("Arcadey could not find #gameCanvas.");
@@ -25,6 +28,11 @@ const runtime = Object.freeze({
 });
 
 window.ArcadeyRuntime = runtime;
+window.ArcadeyGamePacks = Object.freeze({
+  towerstack: environment => createTowerStack(environment),
+  doodlehop: environment => createDoodleHop(environment),
+  match3: environment => createGemPop(environment)
+});
 window.Arcadey = Object.freeze({
   version: runtime.version,
   engine,
