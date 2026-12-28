@@ -479,7 +479,7 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
       ctx.lineWidth = 2.2;
       ctx.shadowColor = "#fff0a5";
       ctx.shadowBlur = 13;
-      rounded(ctx, ORIGIN_X + x * CELL + 3, ORIGIN_Y + y * CELL + 3 + offset, CELL - 6, CELL - 6, 10);
+      rounded(ctx, ORIGIN_X + x * CELL + 3 + offsetX, ORIGIN_Y + y * CELL + 3 + offsetY, CELL - 6, CELL - 6, 10);
       ctx.stroke();
       ctx.restore();
     }
