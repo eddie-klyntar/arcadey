@@ -97,7 +97,7 @@ export class ArcadeyEngine {
 
   stop() {
     this.loop.stop();
-    this.input.clear();
+    this.input.setGame(null);
     this.animations.cancelAll();
     this.particles.clear();
     this.currentGame = null;
