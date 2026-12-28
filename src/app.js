@@ -267,7 +267,7 @@ if(runtime?.input){
   runtime.input.configure({
     getGame:()=>active,
     isEnabled:()=>!!active&&!gamePaused&&$('#modalBackdrop').classList.contains('open')&&!$('#themeBackdrop').classList.contains('open')&&!$('#prefsBackdrop').classList.contains('open'),
-    onEscape:()=>closeGame()
+    onEscape:()=>{if($('#modalBackdrop').classList.contains('open')&&!$('#themeBackdrop').classList.contains('open')&&!$('#prefsBackdrop').classList.contains('open'))closeGame();}
   });
 }else{
   canvas.addEventListener('pointerdown',e=>{if(!active||active.ended)return;canvas.setPointerCapture?.(e.pointerId);const p=canvasPoint(e);active.pointer&&active.pointer(p.x,p.y,e.button,e);});
