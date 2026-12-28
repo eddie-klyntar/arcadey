@@ -314,20 +314,24 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
 
   function collapseColumns() {
     for (let x = 0; x < SIZE; x += 1) {
-      let write = SIZE - 1;
-      for (let y = SIZE - 1; y >= 0; y -= 1) {
-        const gem = board[y][x];
-        if (!gem) continue;
-        board[write][x] = gem;
-        gem.fallOffset = (y - write) * CELL;
-        gem.spawnScale = 1;
-        write -= 1;
+      const existing = [];
+      for (let y = 0; y < SIZE; y += 1) {
+        if (board[y][x]) existing.push({ gem: board[y][x], oldY: y });
       }
-      for (let y = write; y >= 0; y -= 1) {
+      const newColumn = Array(SIZE).fill(null);
+      const emptyCount = SIZE - existing.length;
+      for (let y = 0; y < emptyCount; y += 1) {
         const gem = tile(Math.floor(Math.random() * TYPE_COLORS.length));
-        gem.fallOffset = -(write - y + 1) * CELL;
-        board[y][x] = gem;
+        gem.fallOffset = -(emptyCount - y) * CELL;
+        newColumn[y] = gem;
       }
+      existing.forEach(({ gem, oldY }, index) => {
+        const newY = emptyCount + index;
+        gem.fallOffset = (oldY - newY) * CELL;
+        gem.spawnScale = 1;
+        newColumn[newY] = gem;
+      });
+      for (let y = 0; y < SIZE; y += 1) board[y][x] = newColumn[y];
     }
     state = "falling";
     timer = 180;
@@ -434,6 +438,7 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
     const aTile = board[a.y][a.x], bTile = board[b.y][b.x];
     invalidSwap = { a, b };
     specialKeepKey = null;
+    lastSwapType = null;
     if (aTile && aTile.special === "rainbow") lastSwapType = bTile.type;
     else if (bTile && bTile.special === "rainbow") lastSwapType = aTile.type;
     swapTiles(a, b);
@@ -460,10 +465,10 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
     }
   }
 
-  function drawCellGem(x, y, gem, selection = false, offset = 0, alpha = 1, scale = 1) {
+  function drawCellGem(x, y, gem, selection = false, offsetY = 0, alpha = 1, scale = 1, offsetX = 0) {
     if (!gem) return;
-    const posX = ORIGIN_X + x * CELL + CELL / 2;
-    const posY = ORIGIN_Y + y * CELL + CELL / 2 + offset;
+    const posX = ORIGIN_X + x * CELL + CELL / 2 + offsetX;
+    const posY = ORIGIN_Y + y * CELL + CELL / 2 + offsetY;
     drawGem(ctx, posX, posY, gem.type, gem.special, 16, time, scale, alpha);
     if (selection) {
       ctx.save();
@@ -562,13 +567,7 @@ export function createGemPop({ ctx, W = 640, H = 420, runtime, endGame = () => {
           scale *= 0.88 + 0.12 * fallingProgress;
         }
         const selectedCell = selected && selected.x === x && selected.y === y;
-        drawCellGem(x, y, gem, selectedCell, dy, alpha, scale);
-        if (dx !== 0) {
-          ctx.save();
-          ctx.translate(dx, 0);
-          drawCellGem(x, y, gem, false, 0, alpha, scale);
-          ctx.restore();
-        }
+        drawCellGem(x, y, gem, selectedCell, dy, alpha, scale, dx);
       }
     }
 
