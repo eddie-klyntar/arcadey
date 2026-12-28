@@ -132,10 +132,11 @@ export function createTowerStack({ ctx, W = 640, H = 420, runtime, endGame = () 
   let flash;
   let popup;
   let finished;
+  let gameApi;
 
   function reset() {
     blocks = [{ x: BASE_X, y: H - 42, w: BASE_WIDTH, h: BLOCK_HEIGHT, palette: 0 }];
-    moving = { x: 70, y: H - 42 - BLOCK_HEIGHT, w: BASE_WIDTH, h: BLOCK_HEIGHT, direction: 1 };
+    moving = { x: -BASE_WIDTH - 24, y: H - 42 - BLOCK_HEIGHT, w: BASE_WIDTH, h: BLOCK_HEIGHT, direction: 1 };
     debris = [];
     score = 0;
     streak = 0;
@@ -185,6 +186,7 @@ export function createTowerStack({ ctx, W = 640, H = 420, runtime, endGame = () 
     }
     drop = null;
     moving = null;
+    if (gameApi) gameApi.score = score;
     if (blocks.length % 7 === 0) popup = { text: "HEIGHT " + (Math.floor(blocks.length / 7) + 1), x: W / 2, y: 115, life: 900, maxLife: 900, color: "#9cece4" };
     spawnMovingBlock();
   }
@@ -196,6 +198,7 @@ export function createTowerStack({ ctx, W = 640, H = 420, runtime, endGame = () 
     if (overlap.size < 13) {
       finished = true;
       score = Math.max(score, blocks.length - 1);
+      if (gameApi) gameApi.score = score;
       endGame("Tower collapsed!");
       return;
     }
@@ -318,7 +321,7 @@ export function createTowerStack({ ctx, W = 640, H = 420, runtime, endGame = () 
   }
 
   reset();
-  return {
+  gameApi = {
     score,
     getHud: () => ({ left: "TAP / SPACE TO DROP · PERFECT STREAK " + streak, right: "<strong>Score:</strong> " + score + " · <strong>Floors:</strong> " + Math.max(0, blocks.length - 1) }),
     keydown(event) {
@@ -335,4 +338,5 @@ export function createTowerStack({ ctx, W = 640, H = 420, runtime, endGame = () 
       particles && particles.clear();
     }
   };
+  return gameApi;
 }
