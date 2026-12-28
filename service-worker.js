@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arcadey-shell-v3';
+const CACHE_NAME = 'arcadey-shell-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -17,6 +17,10 @@ const APP_SHELL = [
   './src/core/camera-2d.js',
   './src/core/collision.js',
   './src/core/game-engine.js',
+  './src/games/tower-stack/game.js',
+  './src/games/doodle-hop/game.js',
+  './src/games/gem-pop/game.js',
+  './src/games/gem-pop/logic.js',
   './manifest.webmanifest',
   './assets/arcadey-icon.svg',
 ];
