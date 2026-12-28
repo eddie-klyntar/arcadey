@@ -67,14 +67,6 @@ import { createLightsOut } from "../src/games/lightsout/game.js";
 import { createPegSolitaire } from "../src/games/pegsolitaire/game.js";
 import { createWaterSort } from "../src/games/watersort/game.js";
 import { createParkingJam } from "../src/games/parkingjam/game.js";
-import { createCheckers } from "../src/games/checkers/game.js";
-import { createSolitaire } from "../src/games/solitaire/game.js";
-import { createMahjongPairs } from "../src/games/mahjongpairs/game.js";
-import { createThrees } from "../src/games/threes/game.js";
-import { createLightsOut } from "../src/games/lightsout/game.js";
-import { createPegSolitaire } from "../src/games/pegsolitaire/game.js";
-import { createWaterSort } from "../src/games/watersort/game.js";
-import { createParkingJam } from "../src/games/parkingjam/game.js";
 import { InputManager } from "../src/core/input-manager.js";
 
 test("math helpers handle bounds, wrapping and vectors", () => {
