@@ -1,5 +1,48 @@
 import { clear, fillText, clamp } from "../shared/canvas-kit.js";
 
+/**
+ * Resolve a ball against one paddle using a swept face-crossing test.
+ * outgoingDirection is +1 for the player's left paddle and -1 for the CPU's right paddle.
+ * This prevents a fast ball from tunnelling through a paddle between updates.
+ */
+export function resolvePongPaddleHit(ball, paddle, previous, outgoingDirection) {
+  const radius = ball.r || 0;
+  if (ball.vx * outgoingDirection >= 0) return false;
+
+  const faceX = outgoingDirection > 0
+    ? paddle.x + paddle.width + radius
+    : paddle.x - radius;
+  const crossedFace = outgoingDirection > 0
+    ? previous.x >= faceX && ball.x <= faceX
+    : previous.x <= faceX && ball.x >= faceX;
+
+  let impactY = ball.y;
+  if (crossedFace) {
+    const travel = ball.x - previous.x;
+    const amount = travel ? clamp((faceX - previous.x) / travel, 0, 1) : 0;
+    impactY = previous.y + (ball.y - previous.y) * amount;
+  } else {
+    const overlaps = ball.x + radius > paddle.x &&
+      ball.x - radius < paddle.x + paddle.width &&
+      ball.y + radius > paddle.y &&
+      ball.y - radius < paddle.y + paddle.height;
+    if (!overlaps) return false;
+  }
+
+  if (impactY + radius < paddle.y || impactY - radius > paddle.y + paddle.height) return false;
+
+  const offset = clamp((impactY - (paddle.y + paddle.height / 2)) / (paddle.height / 2), -1, 1);
+  const speed = Math.min(680, Math.hypot(ball.vx, ball.vy) * 1.055 + 18);
+  const verticalSpeed = offset * 330;
+  const horizontalSpeed = Math.sqrt(Math.max(210 * 210, speed * speed - verticalSpeed * verticalSpeed));
+
+  ball.x = faceX;
+  ball.y = impactY;
+  ball.vx = outgoingDirection * horizontalSpeed;
+  ball.vy = verticalSpeed;
+  return true;
+}
+
 export function createPong({ ctx, W = 640, H = 420, runtime, beep = () => {}, endGame = () => {} } = {}) {
   const input = runtime && runtime.input;
   const paddleH = 104;
@@ -39,6 +82,7 @@ export function createPong({ ctx, W = 640, H = 420, runtime, beep = () => {}, en
       return;
     }
 
+    const previousBall = { x: ball.x, y: ball.y };
     ball.trail.unshift({ x: ball.x, y: ball.y });
     if (ball.trail.length > 7) ball.trail.pop();
     ball.x += ball.vx * seconds;
@@ -50,21 +94,19 @@ export function createPong({ ctx, W = 640, H = 420, runtime, beep = () => {}, en
       beep(235, 0.025, "sine", 0.018);
     }
 
-    const hitPaddle = (x, y, direction) => {
-      const overlaps = ball.x + ball.r > x && ball.x - ball.r < x + paddleW &&
-        ball.y + ball.r > y && ball.y - ball.r < y + paddleH;
-      if (!overlaps || ball.vx * direction <= 0) return;
-
-      const offset = clamp((ball.y - (y + paddleH / 2)) / (paddleH / 2), -1, 1);
-      const speed = Math.min(610, Math.hypot(ball.vx, ball.vy) * 1.055 + 18);
-      ball.vx = direction * Math.sqrt(Math.max(190 * 190, speed * speed - (offset * 340) ** 2));
-      ball.vy = offset * 340;
-      ball.x = direction > 0 ? x + paddleW + ball.r : x - ball.r;
-      beep(390 + Math.abs(offset) * 300, 0.045, "triangle", 0.03);
-    };
-
-    hitPaddle(playerX, playerY, -1);
-    hitPaddle(cpuX, aiY, 1);
+    const playerHit = resolvePongPaddleHit(
+      ball,
+      { x: playerX, y: playerY, width: paddleW, height: paddleH },
+      previousBall,
+      1
+    );
+    const cpuHit = !playerHit && resolvePongPaddleHit(
+      ball,
+      { x: cpuX, y: aiY, width: paddleW, height: paddleH },
+      previousBall,
+      -1
+    );
+    if (playerHit || cpuHit) beep(390 + Math.abs(ball.vy) * 0.35, 0.045, "triangle", 0.03);
 
     if (ball.x < -ball.r * 2 || ball.x > W + ball.r * 2) {
       if (ball.x < 0) opponent += 1;
