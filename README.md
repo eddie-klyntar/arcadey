@@ -17,6 +17,9 @@
   <img alt="Monthly commit activity" src="https://img.shields.io/github/commit-activity/m/eddie-klyntar/arcadey?style=flat-square" />
 </div>
 
+<p align="center"><img src="branding/project-map.svg" alt="ARCADEY project profile infographic" width="100%" /></p>
+
+
 ---
 
 ## Arcade catalogue and runtime
