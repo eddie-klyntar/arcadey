@@ -1,4 +1,21 @@
-# Arcadey
+<div align="center">
+  <h1>Arcadey</h1>
+  <p><strong>A browser-based arcade collection with 55 modular games, a shared runtime and 100 visual themes.</strong></p>
+  <p>
+    <img alt="Platform: Web" src="https://img.shields.io/badge/Platform-Web-4285F4?style=for-the-badge" />
+    <img alt="Stack: JavaScript" src="https://img.shields.io/badge/Stack-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white" />
+    <img alt="Status: v2.3.0 · Phase 3" src="https://img.shields.io/badge/Status-v2.3.0%20·%20Phase%203-0E8A16?style=for-the-badge" />
+    <img alt="Games: 55" src="https://img.shields.io/badge/Games-55-1F6FEB?style=for-the-badge" />
+    <img alt="Themes: 100" src="https://img.shields.io/badge/Themes-100-8957E5?style=for-the-badge" />
+  </p>
+  <p>
+    <img alt="GitHub stars" src="https://img.shields.io/github/stars/eddie-klyntar/arcadey?style=flat-square" />
+    <img alt="Open issues" src="https://img.shields.io/github/issues/eddie-klyntar/arcadey?style=flat-square" />
+    <img alt="Last commit" src="https://img.shields.io/github/last-commit/eddie-klyntar/arcadey?style=flat-square" />
+  </p>
+</div>
+
+---
 
 A browser-based arcade collection with **55 independently modularised games** and **100 visual themes**. The project is static, framework-light, and deploys to GitHub Pages.
 
