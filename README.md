@@ -19,6 +19,37 @@
 
 ---
 
+## Arcade catalogue and runtime
+
+Arcadey combines a large game catalogue with a shared browser runtime. The goal is to keep game modules independent while centralising common lifecycle, input, audio, animation and persistence behaviour.
+
+### Runtime map
+
+```mermaid
+flowchart TD
+ A[Launcher and catalogue] --> B[Game factory registry]
+ B --> C[Shared game engine]
+ C --> D[Input and game loop]
+ C --> E[Audio and animation]
+ C --> F[Particles and camera]
+ C --> G[Local save manager]
+ C --> H[Canvas renderer]
+```
+
+### Collection snapshot
+
+| Metric | Documented count |
+|---|---:|
+| Modular games | 55 |
+| Visual themes | 100 |
+| Game module baseline | v1.0.0 per catalogue ID |
+| App release | v2.3.0 · Phase Three |
+
+### Release boundary
+
+Phase Three completes the structural/gameplay migration of the 55 existing catalogue IDs. The full custom art, richer environments, deeper feedback and higher-end animation overhaul is Phase Four and is not represented as complete. Existing catalogue IDs are retained so local records remain associated with the same games.
+
+
 A browser-based arcade collection with **55 independently modularised games** and **100 visual themes**. The project is static, framework-light, and deploys to GitHub Pages.
 
 **Current release: Arcadey v2.3.0 · Phase Three.** Every game carries an independent `v1.0.0` functional-baseline label. Phase Four's visual and animation overhaul remains the next phase.
