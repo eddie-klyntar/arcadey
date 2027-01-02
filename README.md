@@ -1,6 +1,8 @@
 <p align="center"><img src="branding/hero.svg" alt="Arcadey custom hero banner" width="100%" /></p>
 
 <div align="center">
+  <h1><img src="branding/logo.svg" width="48" height="48" alt="" /> Arcadey</h1>
+  <p><strong>A browser-based arcade collection with 55 modular games, a shared runtime and 100 visual themes.</strong></p>
   <img alt="Platform: Web" src="https://img.shields.io/badge/Platform-Web-4285F4?style=for-the-badge" />
   <img alt="Stack: JavaScript" src="https://img.shields.io/badge/Stack-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=white" />
   <img alt="Status: v2.3.0 · Phase 3" src="https://img.shields.io/badge/Status-v2.3.0%20·%20Phase%203-0E8A16?style=for-the-badge" />
